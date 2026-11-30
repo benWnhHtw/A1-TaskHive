@@ -60,23 +60,23 @@ Folgende Schritte sind für eine Abgabe durchzuführen:
    Praktikum](https://www.informatik.htw-dresden.de/~zirkelba/praktika/se/git-docs-collab/01-basics.html#_htmlpdf_generierung)):
 
    ```sh
-   asciidoctor-pdf se1_projektdokumentation_x0.adoc
+   asciidoctor-pdf se1_projektdokumentation_A1.adoc
    ```
 
    ```sh
    # mit PlantUML
-   asciidoctor-pdf -r asciidoctor-diagram se1_projektdokumentation_x0.adoc
+   asciidoctor-pdf -r asciidoctor-diagram se1_projektdokumentation_A1.adoc
    ```
 
    oder:
 
    ```sh
-   asciidoctor -r asciidoctor-pdf -b pdf se1_projektdokumentation_x0.adoc
+   asciidoctor -r asciidoctor-pdf -b pdf se1_projektdokumentation_A1.adoc
    ```
 
    ```sh
    # mit PlantUML
-   asciidoctor -r asciidoctor-diagram -r asciidoctor-pdf -b pdf se1_projektdokumentation_x0.adoc
+   asciidoctor -r asciidoctor-diagram -r asciidoctor-pdf -b pdf se1_projektdokumentation_A1.adoc
    ```
 
 4. Prüfen Sie, dass das korrekte **Projektthema**, alle **Teammitglieder** und
