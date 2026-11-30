@@ -1,24 +1,47 @@
-= Entscheidungen: {Team A1 TaskHive}
+= Entscheidungen: Team A1 TaskHive
 
 [cols="2,1,2,1,1", options="header"]
 |===
 | Beschreibung | Entscheidung | Begründung | Review | Review-Ergebnis
 
-|
-|
-|
-|
-|
+| Datenbank für das Backend
+| PostgreSQL
+| PostgreSQL ist Open Source, kostenlos, gut mit Spring Boot integrierbar und ausreichend für relationale Daten wie Personen, Aufgaben und Zimmer.
+| Architektur-Review
+| Akzeptiert
 
-|
-|
-|
-|
-|
+| Backend-Technologie
+| Java 21 mit Spring Boot
+| Spring Boot ermöglicht eine schnelle Umsetzung von REST-Controllern, Services, Repositories und DTO-Verarbeitung.
+| Teamentscheidung
+| Akzeptiert
 
+| Frontend-Technologie
+| Vue.js mit Vite
+| Vue ermöglicht eine komponentenbasierte, leichtgewichtige Oberfläche. Vite vereinfacht die lokale Entwicklung.
+| Teamentscheidung
+| Akzeptiert
+
+| Kommunikation zwischen Frontend und Backend
+| REST API mit JSON und DTOs
+| REST ist für das Team verständlich, gut testbar und passt zu Spring Boot und Vue. DTOs trennen API-Struktur von Entity-Struktur.
+| Architektur-Review
+| Akzeptiert
+
+| Frontend-Entwicklung im Sprint 3
+| Verwendung von Mock-Daten
+| Da die vollständige Integration zwischen Frontend und Backend noch nicht abgeschlossen ist, ermöglicht der Mock-Adapter einen sichtbaren Nutzerfluss im Frontend.
+| Sprint Review
+| Akzeptiert, aber Integration als nächster Schritt festgelegt
+
+| OpenAPI-Nutzung
+| OpenAPI wird zunächst zur Beschreibung und Generierung der DTO-Strukturen genutzt.
+| Dadurch werden gemeinsame Datenstrukturen zwischen Dokumentation und Backend vorbereitet. Die API-Pfade müssen noch ergänzt und mit dem Frontend abgeglichen werden.
+| Technisches Review
+| Teilweise umgesetzt
 |===
 
-= Meetings: {Team A1 TaskHive}
+= Meetings: Team A1 TaskHive
 
 == 15.04.2026
 
@@ -27,7 +50,7 @@
 * Besorgungsliste
 * Gruppenchat
 * Kalender mit Rotationssystem für wiederkehrende Aufgaben
-* Gameification: Statistiken, 
+* Gameification: Statistiken,
 * direkte Mitteilungen für Hausverwaltung
 * Erinnerungen/Benachrichtigungen
 
@@ -42,10 +65,10 @@
 * Hausverwaltung
 * Banken
 * Besucher
-* Support 
+* Support
 * Admin
 
-.Personas 
+.Personas
 * schon erarbeitet
 link:../product/ux_concept.adoc[Personas]
 
@@ -54,7 +77,7 @@ link:../product/ux_concept.adoc[Personas]
 | Hauptfunktion | Epic
 
 |ToDo-Liste, Aufgabenvorlage, Kommunikation
-| grundlegene Aufgabenverwaltung 
+| grundlegene Aufgabenverwaltung
 
 |Besorgungsliste
 |Gemeinsame Besorgungen in der WG koordinieren

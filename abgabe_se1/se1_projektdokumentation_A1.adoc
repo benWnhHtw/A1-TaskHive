@@ -1,9 +1,9 @@
 // --- 1. Projektthema -------------------------
 = SE I - Projektdokumentation: {project-name}
 // --- 2. Teammitglieder -----------------------
-Vorname Nachname <s00000@htw-dresden.de>; Vorname Nachname <s00000@htw-dresden.de>; Vorname Nachname <s00000@htw-dresden.de>; Vorname Nachname <s00000@htw-dresden.de>; Vorname Nachname <s00000@htw-dresden.de>; Vorname Nachname <s00000@htw-dresden.de>
+Astemir Sheriev <s89009@htw-dresden.de>; Sirri_Metuge Menick_Misode <s89174@htw-dresden.de>; Alina Petrenko <s89338@htw-dresden.de>; Ranim Khouri <s89142@htw-dresden.de>; Konrad_Arvid Bornstedt <s88881@htw-dresden.de>; Tim Besner <s89031@htw-dresden.de>; Benedikt Weinrich <s88999@htw-dresden.de>; Simon_Joel Rios_Sanchez;
 // --- 3. Abgabedatum --------------------------
-01. Januar 2025
+06. Juli 2026
 // ---------------------------------------------
 :docs: ../docs
 include::{docs}/_includes/default-attributes.inc.adoc[]
@@ -42,7 +42,7 @@ include::{docs}/_includes/default-attributes.inc.adoc[]
 :imagesdir: {docs-team}/images
 
 // Teamcharta
-include::{docs-team}/teamcharter.adoc[lines=1..1;4..-1,leveloffset=+1]
+include::{docs-team}/teamcharter.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 
 // ---------------------------------------------
@@ -52,17 +52,17 @@ include::{docs-team}/teamcharter.adoc[lines=1..1;4..-1,leveloffset=+1]
 * Domänenmodell und Glossar
 * UX-Konzept
 
-:imagesdir: {docs-technical}/images
+:imagesdir: {docs-product}/images
 
 // Produktkonzept
-include::{docs-product}/product_concept.adoc[lines=1..1;4..-1,leveloffset=+1]
+include::{docs-product}/product_concept.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 // Domänenmodell und Glossar
 [#glossary]
-include::{docs-product}/domain_glossary.adoc[lines=1..1;4..-1,leveloffset=+1]
+include::{docs-product}/domain_glossary.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 // UX-Konzept
-include::{docs-product}/ux_concept.adoc[lines=1..1;4..-1,leveloffset=+1]
+include::{docs-product}/ux_concept.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 
 // ---------------------------------------------
@@ -74,20 +74,20 @@ include::{docs-product}/ux_concept.adoc[lines=1..1;4..-1,leveloffset=+1]
 * Deployment & Betrieb
 
 // Architekturdokument
-:imagesdir: {docs-product}/images
-include::{docs-technical}/architecture.adoc[lines=1..1;4..-1,leveloffset=+1]
+:imagesdir: {docs-technical}/images
+include::{docs-technical}/architecture.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 // Softwaredesign
-:imagesdir: {docs-test}/images
-include::{docs-technical}/design.adoc[lines=1..1;4..-1,leveloffset=+1]
+:imagesdir: {docs-technical}/images
+include::{docs-technical}/design.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 // Testkonzept
-:imagesdir: {docs-test}/images
-include::{docs-technical}/test_concept.adoc[lines=1..1;4..-1,leveloffset=+1]
+:imagesdir: {docs-technical}/images
+include::{docs-technical}/test_concept.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 // Deployment & Betrieb
-:imagesdir: {docs-test}/images
-include::{docs-technical}/deployment.adoc[lines=1..1;4..-1,leveloffset=+1]
+:imagesdir: {docs-technical}/images
+include::{docs-technical}/deployment.adoc[lines=1..1;8..-1,leveloffset=+1]
 <<<
 
 // ---------------------------------------------
