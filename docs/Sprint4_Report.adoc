@@ -1,0 +1,144 @@
+= Sprint-4-Report: Produktinkrement, Design-Impact und Weiterentwicklung des Entwurfs
+
+// Bitte fügen Sie hier die Informationen zu Ihrem Team, Projekt, Datum und Repository ein.
+Team:: A1-TaskHive
+Projektname:: TaskHive
+Datum:: 27.11.2026
+Repository-Link:: https://github.com/benWnhHtw/A1-TaskHive
+
+====
+Dieser Report soll auf maximal einer Seite zeigen, wie Ihr Team in Sprint 4 gearbeitet hat,
+welche Praktiken Sie angewendet haben, welches nützliche Produktinkrement entstanden ist,
+wie der bestehende Entwurf untersucht und weiterentwickelt wurde und was Sie daraus gelernt haben.
+
+Der Report ist kein Tätigkeitsprotokoll und kein vollständiges Design- oder Implementierungsdokument.
+Beschreiben Sie nicht nur, *was* Sie umgesetzt haben, sondern vor allem, *warum* die gewählten Änderungen
+den bestehenden Entwurf betreffen, welche Design-Impact-Analysen und Design-Smell-Untersuchungen
+durchgeführt wurden und wie daraus Designentscheidungen, Refactorings oder technische Schulden entstanden sind.
+====
+
+== 1. Sprintziel und nützliches Produktinkrement
+
+[cols="1,3", options="header"]
+|===
+| Kriterium | Ihre Antwort
+
+| Sprintziel
+| Wesentliche Kernfunktionen (Aufgaben-CRUD, Status-Darstellung) über eine erste echte Frontend-Backend-Anbindung statt reiner Mockdaten lauffähig machen und prüfen, wie gut unser bestehender Entwurf diese Integration sowie geplante Erweiterungen trägt.
+
+| Ausgewähltes Produktinkrement / User Stories
+| Erste durchgehende Anbindung des Frontends an das Spring-Boot-Backend über das Gateway (Aufgaben-CRUD und Status-Spalten) sowie Vorarbeiten/Entwürfe für weitere Erweiterungen (u. a. Filtern/Sortieren, Chat).
+
+| Zentrale Frage zur Weiterentwickelbarkeit
+| Tragen unsere Gateway-Abstraktion, die Schichtenarchitektur im Backend und die feature-basierte Frontend-Struktur den Übergang von Mockdaten zur echten Backend-Anbindung ohne größere Strukturbrüche, und wo zeigen sich dabei Schnittstellen- oder Entwurfsschwächen?
+|===
+
+
+== 2. Erwartete Praktiken in Sprint 4
+
+[cols="1,2,2,2", options="header"]
+|===
+| Praktik
+| Konkrete Anwendung in unserem Sprint
+| Nachweis / Artefakt (Link einfügen)
+| Nutzen, Erkenntnis oder Anpassung
+
+| Produktinkrement in kleinen Schritten umsetzen & testen
+| Reale Gateway-Clients aktiviert, Frontend-Backend-Anbindung für Aufgaben-CRUD umgesetzt und grundsätzlich getestet
+| GitHub PRs, `src/frontend/src/core/api`, `src/Backend/.../AufgabeController.java`
+| Echte Integration deckte Schnittstellenabweichungen (z. B. `/aufgabe` vs. `/task`) auf, die unter Mockdaten verborgen blieben
+
+| Entwurf untersuchen (Verantwortlichkeiten, Grenzen, Testbarkeit)
+| Prüfung der Backend-Schichten (Controller–Service–Mapper–Entity) und der Frontend-Feature-Struktur im Hinblick auf Erweiterbarkeit und Testbarkeit
+| Code-Reviews, technische Dokumentation
+| Bestätigte, dass die bestehenden Schichten und Feature-Grenzen tragfähig sind; große Umbauten waren nicht nötig
+
+| Design-Impact-Analyse (Gestaltungsaspekte, Ist-/Soll-Zustand)
+| Betrachtung von Auswirkungen auf Zustand/Status, Kopplung über das Gateway und Schnittstellenverträge – teilweise jedoch erst spät im Sprint gebündelt
+| Issues / Pull Requests; Abschnitt 5 dieses Reports
+| Zeigte den Nutzen der Gateway-Abstraktion, aber auch, dass Analysen und Doku früher begonnen und breiter im Team verteilt werden müssen
+
+| Technische Schulden & Backlog dokumentieren
+| Offene Punkte (Pfad-/DTO-Konsistenz, Status-Persistenz, fehlende Auth, noch ausstehende Smell-Analyse) festgehalten; Backlog-Pflege kritisch reflektiert
+| Issues / GitHub-Project / dieser Report
+| Macht Nacharbeit für Sprint 5 planbar und zeigte, dass erledigte und offene Aufgaben kontinuierlicher gepflegt werden müssen
+|===
+
+
+== 3. Wichtigste Lernergebnisse aus Sprint 4
+
+[cols="1,3", options="header"]
+|===
+| Kriterium | Ihre Antwort
+
+| Erkenntnis 1
+| Die bestehende Gateway-Abstraktion, die Backend-Schichten und die feature-basierte Frontend-Struktur tragen den Übergang von Mocks zur echten Backend-Anbindung gut, ohne dass größere Strukturumbrüche nötig sind.
+
+| Erkenntnis 2
+| Mockdaten erleichtern die parallele Entwicklung, ersetzen aber nicht die frühe echte Ende-zu-Ende-Anbindung: Erst durch reale Requests wurden Inkonsistenzen (z. B. Ressourcenpfade `/aufgabe` vs. `/task` und unvollständige Status-Übergänge) sichtbar.
+
+| Erkenntnis 3
+| Entwurfsanalysen (Design Impact, Ist-/Soll-Zustand, Gestaltungsaspekte), Dokumentation und Backlog-Pflege dürfen nicht erst am Sprintende auf wenigen Personen lasten, sondern müssen frühzeitig im Planning mitgedacht und aufgeteilt werden.
+|===
+
+
+== 4. Änderungen am Entwurf, Inkrement oder an der Dokumentation
+
+[cols="2,2,2", options="header"]
+|===
+| Ursprüngliche Annahme / geplanter Stand
+| Neue Erkenntnisse
+| Anpassung am Entwurf, Inkrement, Code oder Dokumentation
+
+| Entwicklung mit Mocks bildet das Zusammenspiel ausreichend ab
+| Echte Backend-Anbindung deckte Pfad-Inkonsistenzen (`/aufgabe` vs. `/task`) und Lücken bei Status-Übergängen auf
+| Gateway-Clients auf reale Anbindung umgestellt; Pfad- und DTO-Angleichungen als konkrete technische Schulden erfasst
+
+| Bestehende Schichten und Feature-Grenzen reichen für den Ausbau aus
+| Bestätigt: Verantwortlichkeiten im Backend und Feature-Module im Frontend blieben stabil
+| Keine großen Refactorings durchgeführt; Fokus auf konsequente Nutzung und Vervollständigung der vorhandenen Struktur
+
+| Analysen, Doku und Abstimmungen lassen sich gegen Sprintende bündeln
+| Späte Bündelung erzeugt Engpässe, erschwert gemeinsamen Wissensstand im Team und lässt Design Smells ununtersucht
+| Arbeitsweise angepasst: Dokumentation, Design-Impact-Betrachtung und Fachaustausch-Vorbereitung werden künftig direkt im Planning verteilt
+|===
+
+
+== 5. Design-Impact, Entwurfsschwächen und technische Evidenz
+
+[cols="1,3", options="header"]
+|===
+| Kriterium | Ihre Antwort
+
+| Betroffene Gestaltungsaspekte / Design-Impact
+| *Abhängigkeiten & Kopplung*: Das Gateway entkoppelt UI-Features vom Backend, erfordert aber konsistente Verträge. *Zustand & Invarianten*: Status-Übergänge sind im Backend noch nicht vollständig abgesichert. *Änderung & Variabilität*: Wechsel von Mock- zu Real-Clients machte Schnittstellenannahmen sichtbar.
+
+| Untersuchte / beobachtete Design Smells / Entwurfsschwächen
+| Eine systematische Design-Smell-Analyse steht noch aus, da der Fokus auf der lauffähigen Integration lag. Beobachtet wurden jedoch Schnittstellen-Inkonsistenzen (`/aufgabe` vs. `/task`), unvollständige Status-Persistenz sowie fehlende Authentifizierung und zentrale Fehlerbehandlung.
+
+| Designentscheidungen / Refactorings
+| Bewusste Beibehaltung der bestehenden Schichtenarchitektur und Feature-Struktur, da sie die Änderungen gut tragen. Statt großer Umbauten wurden gezielte Schnittstellen-Angleichungen und Nachbesserungen priorisiert.
+
+| Offene technische Schulden
+| Pfad- und DTO-Konsistenz, vollständige Status-Logik im Backend, Authentifizierung, systematische Design-Smell-Analyse sowie offene Architekturentscheidungen für geplante Erweiterungen (z. B. Filter-Ort, Chat-Anbindung) – bewusst dokumentiert, um sie im nächsten Sprint gezielt und ohne Überladung abzuarbeiten.
+|===
+
+
+== 6. Nächste Schritte und Anpassung der Arbeitsweise
+
+[cols="1,3", options="header"]
+|===
+| Kriterium | Ihre Antwort
+
+| Beibehalten
+| Gateway-Abstraktion, feature-basierte Frontend-Struktur, bestehende Backend-Schichten und das schrittweise Vorgehen über Pull Requests und kurze Abstimmungen.
+
+| Ändern / verbessern
+| Design-Impact-Analysen, Risikobewertungen, Dokumentation und Fachaustausch bereits im Sprint Planning einplanen und im Team aufteilen; Backlog laufend pflegen; realistische Sprint-Scopes wählen (nicht zu viele Themen parallel); Setup-Einstieg (Backend/DB) durch kurze Anleitung erleichtern.
+
+| Nächster Fokus / Inkrement
+| Realistisches Sprint-5-Inkrement auf Basis echter Daten (Bereinigung von Pfaden/Status, weitere User Stories wie Login/WG-/Aufgaben-Logik bzw. Filter/Sortierung) begleitet von Risikobewertungen, Unit-/Integrationstests und Nachbesserungen.
+
+| Offene Fragen / Risiken
+| Scope-Risiko durch zu viele parallele User Stories, Testabdeckung und Risikobewertung wichtiger Fachregeln (z. B. Status, Filterung, Punkte/Rotation) sowie architektonische Festlegung noch offener Erweiterungen (z. B. Chat/Echtzeit).
+|===

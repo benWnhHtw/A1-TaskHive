@@ -1,0 +1,74 @@
+= Sprint-Review-Protokoll: Sprint 4
+
+Team:: A1-TaskHive
+Sprint:: Sprint 4
+Datum:: 27.11.2026
+
+== Sprint-Ziel
+
+- Ziel: Wesentliche Kernfunktionen (Aufgaben-CRUD, Status-Darstellung) über eine erste echte Frontend-Backend-Anbindung statt reiner Mockdaten lauffähig machen und die Tragfähigkeit des bestehenden Entwurfs prüfen.
+- Status: weitgehend erreicht
+
+== Gezeigte Ergebnisse
+
+- Gezeigte Artefakte:
+** Frontend-Anbindung an das Spring-Boot-Backend über das Gateway (Aufgaben-CRUD)
+** Status-Darstellung / Status-Spalten im Frontend
+** Erste Schritte bzw. Entwürfe für weitere Funktionen (u. a. Filtern/Sortieren, Chat)
+** Entwurfsbetrachtungen (Schichten, Gateway-Abstraktion, Feature-Struktur) und offene Punkte/Schulden
+
+- Technischer Stand des Inkrements:
+** Die Anbindung zwischen Frontend und Backend läuft grundsätzlich und wurde getestet.
+** Reale Gateway-Clients wurden aktiviert; allerdings zeigen sich noch Schnittstellen- und Dateninkonsistenzen (z. B. `/aufgabe` vs. `/task` sowie unvollständige Status-Übergänge).
+
+- Links zu Nachweisen:
+** link:./Sprint4_Report.adoc[Sprint-4-Report]
+** link:../../technical/architecture.adoc[Architekturdokumentation]
+** link:../../../src/frontend/src/core/api[Frontend-Gateway / API-Clients]
+** link:../../../src/Backend[Spring-Boot-Backend]
+
+== Feedback
+
+- Positiv:
+** Die Grundstruktur aus Gateway-Abstraktion, Backend-Schichten und feature-basiertem Frontend trägt die Anbindung gut.
+** Die Ende-zu-Ende-Kommunikation ist grundsätzlich funktionsfähig und wurde getestet.
+
+- Bedenken:
+** Analysen (Design Impact, Ist-/Soll-Zustand, Gestaltungsaspekte) und Dokumentation wurden teilweise spät gebündelt und zu stark auf wenige Schultern verteilt.
+** Durch Mocks verdeckte Abweichungen (Pfade, DTOs, Status-Persistenz) und noch nicht laufende Tests/Risikobewertungen bergen Nacharbeitsrisiken.
+** Das Backlog sollte häufiger gepflegt und der Fachaustausch frühzeitiger abgestimmt werden.
+
+- Offene Fragen:
+** Wie werden Chat-Architektur (z. B. Persistenz/Echtzeit) und Filter-Verantwortlichkeit sauber festgelegt?
+** Welche User Stories sind für Sprint 5 realistisch umsetzbar, ohne den Scope zu überladen?
+
+== Entscheidungen
+
+- Zentrale Entscheidungen:
+** Die bestehende Schichtenarchitektur, Feature-Struktur und Gateway-Abstraktion werden ohne größere Umbauten beibehalten.
+** Offene Punkte (Pfad-/DTO-Konsistenz, Status-Persistenz, fehlende Auth, offene Analysen/Smells) werden als technische Schulden/Aufgaben erfasst und schrittweise angegangen.
+** Eine Terminabstimmung für den Fachaustausch (9.–12. November, u. a. Option 10. um 13:45 Uhr) wird zeitnah gestartet.
+
+- Wichtige Trade-offs:
+** Statt großer Strukturänderungen werden gezielte Schnittstellen-Bereinigungen und Nachbesserungen priorisiert.
+** Für Sprint 5 gilt: realistischer Zuschnitt statt zu vieler paralleler Themen, kombiniert mit Tests und Risikobewertungen.
+
+== Nächste Schritte
+
+- Folgeaktionen:
+** Aufgaben und Dokumentationen (Design Impact, Ist-/Soll-Zustand, Gestaltungsaspekte) früher im Sprint aufteilen
+** Backlog regelmäßig pflegen und erledigte Punkte sauber nachführen
+** Kurzes Video/Erklärung zum Einrichten und Starten von Backend und Datenbank bereitstellen
+** Termin für den Fachaustausch abstimmen und vorbereiten
+** Risikobewertungen und Unit-/Integrationstests für Sprint 5 einplanen
+
+- Fokus für Sprint 5:
+** Realistisches Inkrement auf Basis echter Daten umsetzen (Pfad-/Status-Bereinigung sowie ausgewählte User Stories wie Login/WG-/Aufgaben-Logik bzw. Filtern/Sortieren)
+** Tests, Risikobewertungen und Nachbesserungen fest in den Ablauf integrieren
+** Zusammenarbeit und Abstimmungen rund um Weekly und Fachaustausch frühzeitig koordinieren
+
+== Reflexion
+
+- Wichtigste Erkenntnis: Die bestehende Architektur trägt die echte Backend-Anbindung grundsätzlich, aber erst reale Integration macht Schnittstellen- und Status-Lücken sichtbar.
+- Verbleibende Unsicherheit: Unvollständige Status-Persistenz, offene Design-/Architekturfragen (Chat, Filterung, Auth) sowie Scope- und Testrisiken für Sprint 5.
+- Verbesserung für Sprint 5: Frühere Aufgaben- und Dokumentationsverteilung, konsequente Backlog-Pflege, realistischer Sprint-Zuschnitt und frühzeitige Einplanung von Tests, Risikobewertung und Fachaustausch.
