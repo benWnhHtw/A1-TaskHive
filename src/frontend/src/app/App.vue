@@ -1,5 +1,15 @@
 <template>
-  <div class="app-shell">
+  <AuthView
+    v-if="!isAuthenticated"
+    :error-message="authErrorMessage"
+    :field-errors="fieldErrors"
+    :is-submitting="isSubmitting"
+    @login="handleLogin"
+    @mode-change="clearAuthErrors"
+    @register="handleRegister"
+  />
+
+  <div v-else class="app-shell">
     <aside class="sidebar" aria-label="Hauptnavigation">
       <button class="brand brand-button" type="button" @click="activeView = 'dashboard'">
         <div class="brand-mark" aria-hidden="true">
@@ -35,18 +45,42 @@
         </button>
       </nav>
 
-      <button class="sidebar-user sidebar-user-button" type="button" @click="activeView = 'settings'">
-        <div class="avatar avatar-yellow">AS</div>
-        <div>
-          <strong>Alex Schneider</strong>
-          <span>Administrator</span>
-        </div>
-      </button>
+      <div class="sidebar-footer">
+        <button
+          class="sidebar-user sidebar-user-button"
+          type="button"
+          @click="activeView = 'settings'"
+        >
+          <div class="avatar avatar-yellow">{{ userInitials }}</div>
+          <div class="sidebar-user-meta">
+            <strong>{{ userDisplayName }}</strong>
+            <span>{{ currentUser?.email || currentUser?.role || 'Mitglied' }}</span>
+          </div>
+        </button>
+
+        <button
+          class="sidebar-logout-button"
+          type="button"
+          aria-label="Abmelden"
+          @click="handleLogout"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M10 4H5v16h5" />
+              <path d="M14 16l5-4-5-4" />
+              <path d="M19 12H9" />
+            </svg>
+          </span>
+          <span>Abmelden</span>
+        </button>
+      </div>
     </aside>
 
     <main class="app-main">
       <TaskDashboardView
         :active-view="activeView"
+        :current-user="currentUser"
+        @logout="handleLogout"
         @open-create="activeView = 'create'"
         @open-settings="activeView = 'settings'"
       />
@@ -55,11 +89,52 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
+import AuthView from '@/features/auth/views/AuthView.vue'
+import { getInitialsFromProfile, useAuth } from '@/features/auth/composables/useAuth'
 import TaskDashboardView from '@/features/tasks/views/TaskDashboardView.vue'
 
 const activeView = ref('dashboard')
+
+const {
+  currentUser,
+  isAuthenticated,
+  isSubmitting,
+  authErrorMessage,
+  fieldErrors,
+  clearAuthErrors,
+  registerProfile,
+  login,
+  logout,
+} = useAuth()
+
+const userInitials = computed(() => getInitialsFromProfile(currentUser.value))
+const userDisplayName = computed(() => {
+  if (!currentUser.value) {
+    return 'TaskHive Nutzer'
+  }
+  return `${currentUser.value.vorname} ${currentUser.value.name}`.trim() || currentUser.value.email
+})
+
+async function handleLogin(credentials) {
+  const succeeded = await login(credentials)
+  if (succeeded) {
+    activeView.value = 'dashboard'
+  }
+}
+
+async function handleRegister(input) {
+  const succeeded = await registerProfile(input)
+  if (succeeded) {
+    activeView.value = 'dashboard'
+  }
+}
+
+async function handleLogout() {
+  await logout()
+  activeView.value = 'dashboard'
+}
 
 const navItems = [
   {
