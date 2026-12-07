@@ -10,7 +10,7 @@
           aria-label="Einstellungen öffnen"
           @click="$emit('openSettings')"
         >
-          AS
+          {{ currentUserInitials }}
         </button>
       </div>
     </header>
@@ -176,8 +176,43 @@
           />
         </section>
 
+        <section v-if="activeView === 'settings' && currentUser" class="panel profile-settings-card">
+          <div class="profile-settings-header">
+            <div class="avatar avatar-yellow profile-settings-avatar">
+              {{ currentUserInitials }}
+            </div>
+            <div>
+              <h2>{{ currentUser.vorname }} {{ currentUser.name }}</h2>
+              <p>{{ currentUser.email }}</p>
+            </div>
+          </div>
+
+          <dl class="profile-details-grid">
+            <div>
+              <dt>Vorname</dt>
+              <dd>{{ currentUser.vorname }}</dd>
+            </div>
+            <div>
+              <dt>Nachname</dt>
+              <dd>{{ currentUser.name }}</dd>
+            </div>
+            <div>
+              <dt>E-Mail-Adresse</dt>
+              <dd>{{ currentUser.email }}</dd>
+            </div>
+            <div>
+              <dt>Rolle</dt>
+              <dd>{{ currentUser.role || 'Mitglied' }}</dd>
+            </div>
+          </dl>
+
+          <button type="button" class="profile-logout-button" @click="$emit('logout')">
+            Abmelden
+          </button>
+        </section>
+
         <section v-if="isComingSoonView" class="panel coming-soon-page">
-          <h2>{{ pageTitle }}</h2>
+          <h2>{{ activeView === 'settings' ? 'Weitere Einstellungen' : pageTitle }}</h2>
           <p>{{ comingSoonText }}</p>
         </section>
       </div>
@@ -220,6 +255,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 
+import { getInitialsFromProfile } from '@/features/auth/composables/useAuth'
 import TaskCreateForm from '@/features/tasks/components/TaskCreateForm.vue'
 import TaskFilterBar from '@/features/tasks/components/TaskFilterBar.vue'
 import TaskList from '@/features/tasks/components/TaskList.vue'
@@ -232,9 +268,15 @@ const props = defineProps({
     type: String,
     default: 'dashboard',
   },
+  currentUser: {
+    type: Object,
+    default: null,
+  },
 })
 
-defineEmits(['openCreate', 'openSettings'])
+defineEmits(['openCreate', 'openSettings', 'logout'])
+
+const currentUserInitials = computed(() => getInitialsFromProfile(props.currentUser))
 
 const { tasks, isLoading, errorMessage, createTask, markTaskDone } = useTasks()
 const { persons, arePersonsLoading, personsErrorMessage } = usePersons()
@@ -278,14 +320,15 @@ const dueTodayCount = computed(() => {
 })
 
 const pageTitle = computed(() => {
+  const greetingName = props.currentUser?.vorname || 'Alex'
   const titles = {
-    dashboard: 'Guten Tag, Alex',
+    dashboard: `Guten Tag, ${greetingName}`,
     tasks: 'Aufgabenliste',
     create: 'Aufgabe erstellen',
     calendar: 'Kalender',
     chat: 'WG-Chat',
     stats: 'Statistiken',
-    settings: 'Einstellungen',
+    settings: 'Profil & Einstellungen',
   }
 
   return titles[activeView.value] ?? 'TaskHive'

@@ -1,7 +1,8 @@
 export class HttpError extends Error {
-  constructor(message, status) {
+  constructor(message, status, details = null) {
     super(message)
     this.status = status
+    this.details = details
   }
 }
 
@@ -10,12 +11,23 @@ export async function requestJson(baseUrl, path, options = {}) {
     method: options.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',
+      ...options.headers,
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
   })
 
   if (!response.ok) {
-    throw new HttpError(`API request failed: ${response.status}`, response.status)
+    let errorDetails = null
+    try {
+      errorDetails = await response.json()
+    } catch {
+      errorDetails = null
+    }
+
+    const serverMessage =
+      errorDetails?.fehler ?? errorDetails?.message ?? `API request failed: ${response.status}`
+
+    throw new HttpError(serverMessage, response.status, errorDetails)
   }
 
   if (response.status === 204) {
