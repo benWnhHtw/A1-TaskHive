@@ -173,6 +173,7 @@
             v-if="filteredTasks.length > 0"
             :tasks="filteredTasks"
             @mark-done="markTaskDone"
+            @start-progress="startTaskProgress"
           />
         </section>
 
@@ -278,8 +279,38 @@ defineEmits(['openCreate', 'openSettings', 'logout'])
 
 const currentUserInitials = computed(() => getInitialsFromProfile(props.currentUser))
 
-const { tasks, isLoading, errorMessage, createTask, markTaskDone } = useTasks()
+const { tasks, isLoading, errorMessage, createTask, startTaskProgress, markTaskDone } = useTasks()
 const { persons, arePersonsLoading, personsErrorMessage } = usePersons()
+
+const personById = computed(() => {
+  const map = new Map()
+  for (const person of persons.value) {
+    map.set(Number(person.id), person)
+  }
+  return map
+})
+
+const enrichedTasks = computed(() =>
+  tasks.value.map((task) => {
+    const candidateIds =
+      Array.isArray(task.personIds) && task.personIds.length > 0
+        ? task.personIds
+        : task.personId != null
+          ? [task.personId]
+          : []
+
+    const resolvedNames = candidateIds
+      .map((id) => personById.value.get(Number(id)))
+      .filter(Boolean)
+      .map((person) => `${person.vorname} ${person.name}`.trim())
+
+    return {
+      ...task,
+      assigneeName:
+        resolvedNames.length > 0 ? resolvedNames.join(', ') : (task.assigneeName || ''),
+    }
+  }),
+)
 
 const isFilterPanelOpen = ref(true)
 
@@ -301,10 +332,12 @@ const {
   setDueDateMode,
   clearDueDateFilter,
   resetAllFilters,
-} = useTaskFilter(tasks, persons)
+} = useTaskFilter(enrichedTasks, persons)
 
-const openTasks = computed(() => tasks.value.filter((task) => task.status === 'open'))
-const doneTasks = computed(() => tasks.value.filter((task) => task.status === 'done'))
+const openTasks = computed(() =>
+  enrichedTasks.value.filter((task) => task.status === 'open' || task.status === 'in_progress'),
+)
+const doneTasks = computed(() => enrichedTasks.value.filter((task) => task.status === 'done'))
 const activeView = computed(() => props.activeView)
 const showsCreateForm = computed(() => ['dashboard', 'create'].includes(activeView.value))
 const showsTaskBoard = computed(() => ['dashboard', 'tasks'].includes(activeView.value))
@@ -370,11 +403,21 @@ function avatarClass(id) {
 }
 
 function taskCountForPerson(personId) {
-  return openTasks.value.filter((task) => Number(task.personId) === Number(personId)).length
+  const targetId = Number(personId)
+  return openTasks.value.filter((task) => {
+    if (Array.isArray(task.personIds) && task.personIds.length > 0) {
+      return task.personIds.map(Number).includes(targetId)
+    }
+    return Number(task.personId) === targetId
+  }).length
 }
 
 async function handleCreateTask(input) {
-  await createTask(input)
+  const created = await createTask(input)
+  if (!created) {
+    return
+  }
+
   successMessage.value = 'Aufgabe wurde erstellt.'
   window.setTimeout(() => {
     successMessage.value = ''

@@ -7,6 +7,7 @@ import {
 import { ensureMockPerson } from './personGatewayMock.js'
 
 const ACCOUNTS_STORAGE_KEY = 'taskhive.accounts'
+const MOCK_SESSION_STORAGE_KEY = 'taskhive.mock.session'
 
 const seedAccounts = [
   {
@@ -71,7 +72,7 @@ function waitForMockLatency() {
 export function createMockAuthGateway() {
   return {
     getCurrentSession() {
-      return readStoredSession()
+      return readStoredSession(MOCK_SESSION_STORAGE_KEY)
     },
 
     async registerProfile(input) {
@@ -106,13 +107,16 @@ export function createMockAuthGateway() {
 
       writeAccounts([...accounts, createdAccount])
 
-      return writeStoredSession({
-        id: createdAccount.id,
-        vorname: createdAccount.vorname,
-        name: createdAccount.name,
-        email: createdAccount.email,
-        role: createdAccount.role,
-      })
+      return writeStoredSession(
+        {
+          id: createdAccount.id,
+          vorname: createdAccount.vorname,
+          name: createdAccount.name,
+          email: createdAccount.email,
+          role: createdAccount.role,
+        },
+        MOCK_SESSION_STORAGE_KEY,
+      )
     },
 
     async login(credentials) {
@@ -132,18 +136,21 @@ export function createMockAuthGateway() {
         throw new HttpError('E-Mail-Adresse oder Passwort ist nicht korrekt.', 401)
       }
 
-      return writeStoredSession({
-        id: matchedAccount.id,
-        vorname: matchedAccount.vorname,
-        name: matchedAccount.name,
-        email: matchedAccount.email,
-        role: matchedAccount.role ?? 'Mitglied',
-      })
+      return writeStoredSession(
+        {
+          id: matchedAccount.id,
+          vorname: matchedAccount.vorname,
+          name: matchedAccount.name,
+          email: matchedAccount.email,
+          role: matchedAccount.role ?? 'Mitglied',
+        },
+        MOCK_SESSION_STORAGE_KEY,
+      )
     },
 
     async logout() {
       await waitForMockLatency()
-      clearStoredSession()
+      clearStoredSession(MOCK_SESSION_STORAGE_KEY)
     },
   }
 }

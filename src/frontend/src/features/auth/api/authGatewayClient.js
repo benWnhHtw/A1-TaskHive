@@ -1,19 +1,19 @@
 import { requestJson } from '../../../core/api/httpClient.js'
 import { normalizeAuthProfile } from '../utils/authValidation.js'
 
-const SESSION_STORAGE_KEY = 'taskhive.session'
-let memorySession = null
+const API_SESSION_STORAGE_KEY = 'taskhive.api.session'
+const memoryStore = new Map()
 
 function readStorage(key) {
   if (typeof localStorage === 'undefined') {
-    return memorySession
+    return memoryStore.get(key) ?? null
   }
   return localStorage.getItem(key)
 }
 
 function writeStorage(key, value) {
   if (typeof localStorage === 'undefined') {
-    memorySession = value
+    memoryStore.set(key, value)
     return
   }
   localStorage.setItem(key, value)
@@ -21,7 +21,7 @@ function writeStorage(key, value) {
 
 function removeStorage(key) {
   if (typeof localStorage === 'undefined') {
-    memorySession = null
+    memoryStore.delete(key)
     return
   }
   localStorage.removeItem(key)
@@ -29,8 +29,8 @@ function removeStorage(key) {
 
 export { normalizeAuthProfile }
 
-export function readStoredSession() {
-  const raw = readStorage(SESSION_STORAGE_KEY)
+export function readStoredSession(storageKey = API_SESSION_STORAGE_KEY) {
+  const raw = readStorage(storageKey)
 
   if (!raw) {
     return null
@@ -47,20 +47,20 @@ export function readStoredSession() {
   }
 }
 
-export function writeStoredSession(profile) {
+export function writeStoredSession(profile, storageKey = API_SESSION_STORAGE_KEY) {
   const normalized = normalizeAuthProfile(profile)
-  writeStorage(SESSION_STORAGE_KEY, JSON.stringify(normalized))
+  writeStorage(storageKey, JSON.stringify(normalized))
   return normalized
 }
 
-export function clearStoredSession() {
-  removeStorage(SESSION_STORAGE_KEY)
+export function clearStoredSession(storageKey = API_SESSION_STORAGE_KEY) {
+  removeStorage(storageKey)
 }
 
 export function createAuthGatewayClient(apiGatewayUrl) {
   return {
     getCurrentSession() {
-      return readStoredSession()
+      return readStoredSession(API_SESSION_STORAGE_KEY)
     },
 
     async registerProfile(input) {
@@ -76,7 +76,7 @@ export function createAuthGatewayClient(apiGatewayUrl) {
         body: requestBody,
       })
 
-      return writeStoredSession(normalizeAuthProfile(response, requestBody))
+      return writeStoredSession(normalizeAuthProfile(response, requestBody), API_SESSION_STORAGE_KEY)
     },
 
     async login(credentials) {
@@ -90,25 +90,11 @@ export function createAuthGatewayClient(apiGatewayUrl) {
         body: requestBody,
       })
 
-      return writeStoredSession(normalizeAuthProfile(response, requestBody))
+      return writeStoredSession(normalizeAuthProfile(response, requestBody), API_SESSION_STORAGE_KEY)
     },
 
     async logout() {
-      const current = readStoredSession()
-      clearStoredSession()
-
-      if (current?.token) {
-        try {
-          await requestJson(apiGatewayUrl, '/auth/logout', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${current.token}`,
-            },
-          })
-        } catch {
-          // Lokale Abmeldung bleibt auch bei fehlendem Logout-Endpunkt erfolgreich
-        }
-      }
+      clearStoredSession(API_SESSION_STORAGE_KEY)
     },
   }
 }
