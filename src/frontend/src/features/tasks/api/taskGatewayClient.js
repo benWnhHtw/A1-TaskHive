@@ -1,5 +1,11 @@
 import { requestJson } from '@/core/api/httpClient'
 
+const statusToFrontend = {
+    OFFEN: 'open',
+    IN_BEARBEITUNG: 'in_progress',
+    ERLEDIGT: 'done',
+}
+
 function normalizeTask(task, fallback = {}) {
   const assignedPerson = task.person ?? task.assignee
   const rawPersonIds = Array.isArray(task.personIds)
@@ -19,7 +25,7 @@ function normalizeTask(task, fallback = {}) {
     title: task.title ?? task.titel,
     description: task.description ?? task.beschreibung ?? fallback.description ?? '',
     dueDate: task.dueDate ?? task.faelligkeitsdatum,
-    status: (task.status ?? 'OFFEN').toLowerCase() === 'erledigt' ? 'done' : 'open',
+    status: statusToFrontend[task.status],
     personId: primaryPersonId,
     personIds,
     assigneeName:
@@ -31,12 +37,12 @@ function normalizeTask(task, fallback = {}) {
 export function createTaskGatewayClient(apiGatewayUrl) {
   return {
     async listTasks() {
-      const tasks = await requestJson(apiGatewayUrl, '/task')
+      const tasks = await requestJson(apiGatewayUrl, '/aufgabe')
       return tasks.map((task) => normalizeTask(task))
     },
 
     async createTask(input) {
-      const createdTask = await requestJson(apiGatewayUrl, '/task', {
+      const createdTask = await requestJson(apiGatewayUrl, '/aufgabe', {
         method: 'POST',
         body: {
           titel: input.title,

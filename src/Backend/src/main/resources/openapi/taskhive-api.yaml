@@ -52,7 +52,7 @@ components:
                     items:
                         type: integer
                         format: int64
-                    example: [1, 2, 3]
+                    example: [ 1, 2, 3 ]
 
 
         AufgabeDTO:
@@ -81,9 +81,7 @@ components:
                     example: 2026-06-20
 
                 status:
-                    type: string
-                    minLength: 1
-                    example: OFFEN
+                    $ref: '#/components/schemas/AufgabeStatus'
 
                 personIds:
                     type: array
@@ -115,3 +113,10 @@ components:
                     type: integer
                     format: int64
                     example: 1
+
+        AufgabeStatus:
+            type: string
+            enum:
+                - OFFEN
+                - IN_BEARBEITUNG
+                - ERLEDIGT
