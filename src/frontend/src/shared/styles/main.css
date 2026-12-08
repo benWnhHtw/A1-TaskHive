@@ -1860,3 +1860,27 @@ input[aria-invalid='true'] {
     grid-template-columns: 1fr;
   }
 }
+
+
+.task-status-progress {
+  background: #dfe5ff;
+  color: #2f43a6;
+}
+
+.task-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.task-card button.task-secondary-button {
+  border: 1px solid var(--hive-border);
+  background: var(--hive-panel-soft);
+  color: var(--hive-brown);
+  box-shadow: none;
+}
+
+.task-card button.task-secondary-button:hover {
+  border-color: rgba(38, 22, 6, 0.35);
+  background: #ece6d2;
+}

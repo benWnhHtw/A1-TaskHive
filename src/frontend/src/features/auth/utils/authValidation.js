@@ -1,15 +1,18 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export const MIN_PASSWORD_LENGTH = 8
+export const MAX_PASSWORD_LENGTH = 72
+export const MAX_TEXT_LENGTH = 255
 
 export function isValidEmail(email = '') {
-  return EMAIL_PATTERN.test(String(email).trim())
+  const trimmed = String(email).trim()
+  return trimmed.length <= MAX_TEXT_LENGTH && EMAIL_PATTERN.test(trimmed)
 }
 
 export function normalizeAuthProfile(payload = {}, fallback = {}) {
   const userSource = payload.user ?? payload.profile ?? payload.person ?? payload
 
   return {
-    id: userSource.id ?? fallback.id ?? null,
+    id: userSource.id != null ? Number(userSource.id) : (fallback.id ?? null),
     vorname: String(userSource.vorname ?? userSource.firstName ?? fallback.vorname ?? '').trim(),
     name: String(userSource.name ?? userSource.lastName ?? fallback.name ?? '').trim(),
     email: String(userSource.email ?? fallback.email ?? '')
@@ -31,10 +34,14 @@ export function validateRegistrationInput(input = {}) {
 
   if (vorname.length < 2) {
     fieldErrors.vorname = 'Bitte gib deinen Vornamen ein (mind. 2 Zeichen).'
+  } else if (vorname.length > MAX_TEXT_LENGTH) {
+    fieldErrors.vorname = `Der Vorname darf maximal ${MAX_TEXT_LENGTH} Zeichen lang sein.`
   }
 
   if (name.length < 2) {
     fieldErrors.name = 'Bitte gib deinen Nachnamen ein (mind. 2 Zeichen).'
+  } else if (name.length > MAX_TEXT_LENGTH) {
+    fieldErrors.name = `Der Nachname darf maximal ${MAX_TEXT_LENGTH} Zeichen lang sein.`
   }
 
   if (!email) {
@@ -45,6 +52,8 @@ export function validateRegistrationInput(input = {}) {
 
   if (password.length < MIN_PASSWORD_LENGTH) {
     fieldErrors.password = `Das Passwort muss mindestens ${MIN_PASSWORD_LENGTH} Zeichen lang sein.`
+  } else if (password.length > MAX_PASSWORD_LENGTH) {
+    fieldErrors.password = `Das Passwort darf maximal ${MAX_PASSWORD_LENGTH} Zeichen lang sein.`
   }
 
   if (input.passwordConfirm !== undefined && passwordConfirm !== password) {
