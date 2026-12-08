@@ -7,6 +7,31 @@ paths: {}
 
 components:
     schemas:
+        PersonRegDto:
+            type: object
+            required:
+                - vorname
+                - name
+                - email
+                - password
+            properties:
+                vorname:
+                    type: string
+                    minLength: 2
+                    maxLength: 255
+                name:
+                    type: string
+                    minLength: 2
+                    maxLength: 255
+                email:
+                    type: string
+                    format: email
+                    maxLength: 255
+                password:
+                    type: string
+                    minLength: 8
+                    maxLength: 72
+                    writeOnly: true
 
         PersonDTO:
             type: object

@@ -32,4 +32,10 @@ public class Person {
     @JoinColumn(name = "zimmer_id")
     private Zimmer zimmer;
 
+    @Column(unique = true)
+    private String email;
+
+    @Column(name = "password_hash")
+    private String passwordHash;
+
 }
