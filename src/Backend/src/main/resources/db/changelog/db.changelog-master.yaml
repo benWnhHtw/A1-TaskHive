@@ -147,3 +147,26 @@ databaseChangeLog:
                   referencedTableName: zimmer
                   referencedColumnNames: id
                   constraintName: fk_person_zimmer
+  - changeSet:
+        id: 7-person-registration
+        author: Astemir Sheriev
+        changes:
+            - addColumn:
+                  tableName: person
+                  columns:
+                      - column:
+                            name: email
+                            type: VARCHAR(255)
+                      - column:
+                            name: password_hash
+                            type: VARCHAR(255)
+
+            - addUniqueConstraint:
+                  tableName: person
+                  columnNames: email
+                  constraintName: uk_person_email
+
+            - dropNotNullConstraint:
+                  tableName: person
+                  columnName: zimmer_id
+                  columnDataType: BIGINT
