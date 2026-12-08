@@ -60,25 +60,25 @@ Die interne Struktur des Systems ist im Designdokument beschrieben.
 |===
 | Schnittstelle | Typ | Beschreibung | Protokoll / Format
 
-| [z. B. Hochschul-LDAP]
-| Externes System
-| Authentifizierung und Nutzerverwaltung über bestehende Hochschulinfrastruktur
-| LDAP / TLS
-
-| [z. B. SMTP-Server]
-| Externes System
-| Versand von Benachrichtigungs-E-Mails an Nutzende
-| SMTP / TLS
-
-| [z. B. Nutzer:in via Browser]
+| Nutzer über Browser
 | Menschlicher Akteur
-| Zugriff über Web-Oberfläche
-| HTTPS / REST
+| WG-Bewohner nutzen TaskHive über eine Weboberfläche, um Aufgaben zu sehen, zu erstellen und später zu verwalten.
+| HTTP / Web UI
 
-| [Weitere Schnittstelle]
-| [Typ]
-| [Beschreibung]
-| [Protokoll]
+| Frontend zu Backend
+| Interne Systemschnittstelle
+| Das Vue-Frontend ist auf REST-Aufrufe vorbereitet. Aktuell nutzt es standardmäßig Mock-Daten; die echte Backend-Integration ist der nächste Schritt.
+| REST / JSON
+
+| Backend zu Datenbank
+| Interne Systemschnittstelle
+| Das Spring-Boot-Backend speichert und liest Daten wie Personen, Aufgaben und Zimmer in PostgreSQL.
+| JDBC / SQL
+
+| OpenAPI / API-Dokumentation
+| Technische Schnittstelle
+| OpenAPI beschreibt aktuell DTO-Strukturen und dient als Grundlage für einheitliche Datenobjekte.
+| OpenAPI YAML / JSON
 |===
 
 === Laufzeitumgebungen (Container Diagramm)
@@ -98,12 +98,12 @@ Person(user, "Benutzer", "Nutzt das System über Browser/Mobilgerät")
 System_Boundary(taskhive, "TaskHive System") {
 
     Container(frontend, "Frontend", "Vue.js", "Benutzeroberfläche (SPA/PWA)")
-   
+
     Container(backend, "Backend API", "Java 21 + Spring Boot", "Verarbeitet Geschäftslogik, Aufgaben und Zeitplanung")
 
     ContainerDb(database, "Datenbank", "PostgreSQL", "Speichert Benutzer, Aufgaben und Zeitpläne")
 
-    
+
 }
 
 Rel(user, frontend, "Nutzt", "HTTPS")
@@ -114,10 +114,8 @@ Rel(frontend, backend, "API-Aufrufe", "REST / JSON")
 Rel(backend, database, "Liest / Schreibt", "SQL")
 
 @enduml
-...
+....
 
-=== Verteilungsdiagramm (Deployment Diagramm)
-//Beschreibt die physischen Knoten (Rechner) des Systems und Komponenten, die in diesen Knoten ausgeführt werden.
 === Verteilungsdiagramm (Deployment Diagramm)
 //Beschreibt die physischen Knoten (Rechner) des Systems und Komponenten, die in diesen Knoten ausgeführt werden.
 
@@ -419,20 +417,30 @@ Punkte in Vergessenheit geraten._
 |===
 | Risiko | Auswirkung | Wahrscheinlichkeit | Maßnahme
 
-| [z. B. LDAP-Schnittstelle der Hochschule ist undokumentiert]
+| Frontend und Backend sind noch nicht vollständig integriert
 | Hoch
-| Mittel
-| [z. B. Frühzeitiger Prototyp zur Validierung; Fallback auf lokale Authentifizierung]
+| Hoch
+| API-Pfade, DTO-Felder und Request-/Response-Strukturen zwischen Frontend-Client, OpenAPI und Spring-Controllern abgleichen.
 
-| [z. B. Performance bei > 200 gleichzeitigen Nutzenden unbekannt]
+| OpenAPI beschreibt aktuell DTOs, aber noch keine vollständigen API-Pfade
 | Mittel
-| Niedrig
-| [z. B. Lasttest ab Sprint 4 eingeplant]
+| Hoch
+| OpenAPI-Spezifikation um REST-Endpunkte erweitern und als gemeinsame Schnittstellendokumentation nutzen.
 
-| [Weiteres Risiko]
-| [Hoch / Mittel / Niedrig]
-| [Hoch / Mittel / Niedrig]
-| [Maßnahme oder Akzeptanz]
+| Frontend-Mock-Daten unterscheiden sich von Backend-DTOs
+| Mittel
+| Mittel
+| Mock-Adapter an Backend-DTOs angleichen oder Mapping im Frontend-API-Client dokumentieren.
+
+| Fehlerbehandlung im Backend ist noch nicht vollständig standardisiert
+| Mittel
+| Mittel
+| Einheitliche Fehlerantworten und HTTP-Statuscodes für nicht gefundene Ressourcen und Validierungsfehler einführen.
+
+| Datenbank- und Liquibase-Stand können auseinanderlaufen
+| Mittel
+| Mittel
+| Klare Regel festlegen, ob Schemaänderungen über Liquibase oder Hibernate `ddl-auto` erfolgen.
 |===
 
 === Technische Schulden
@@ -441,15 +449,23 @@ Punkte in Vergessenheit geraten._
 |===
 | Beschreibung | Begründung für Kompromiss | Backlog-Eintrag
 
-| [z. B. Keine Datenbankmigrationen mit Flyway — manuelle Skripte]
-| [z. B. Zeitdruck in Sprint 2; wird in Sprint 5 nachgeholt]
-| [z. B. TECH-42]
+| Frontend nutzt aktuell standardmäßig Mock-Daten
+| Dadurch konnte im Sprint 3 ein sichtbarer Nutzerfluss umgesetzt werden, obwohl die echte Backend-Integration noch nicht abgeschlossen ist.
+| Integration Frontend/Backend
 
-| [z. B. Fehlerbehandlung in API-Endpunkten unvollständig]
-| [z. B. MVP-Fokus; nur Hauptpfade abgedeckt]
-| [z. B. TECH-51]
+| API-Pfad im Frontend und Backend muss abgeglichen werden
+| Backend nutzt aktuell Aufgaben-Endpunkte unter `/aufgabe`, während der Frontend-API-Client auf die spätere Schnittstelle vorbereitet ist.
+| API-Abgleich
 
-| [Weitere technische Schuld]
-| [Begründung]
-| [Ticket-Referenz oder "-"]
+| OpenAPI enthält DTO-Schemas, aber noch keine vollständigen Paths
+| Für den ersten Backend-Durchstich standen DTOs im Fokus. Die Schnittstellendokumentation muss noch erweitert werden.
+| OpenAPI-Pfade ergänzen
+
+| Aktualisieren einer Aufgabe ist im Backend noch nicht vollständig als REST-Endpunkt abgebildet
+| Für den MVP-Durchstich wurden zunächst Lesen und Erstellen priorisiert.
+| PATCH/PUT Aufgabe
+
+| Fehlerbehandlung und Validierung sind noch ausbaufähig
+| Im ersten Durchstich lag der Fokus auf Grundfunktionalität.
+| API-Fehlerkonzept
 |===
