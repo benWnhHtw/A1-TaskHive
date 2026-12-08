@@ -19,7 +19,25 @@ Warum wurden diese Testarten gewählt? Welchen Stellenwert hat Testing im Team?_
 „Wir setzen auf eine Teststrategie mit einem starken Fokus auf Unit-Tests,
 ergänzt durch Integrationstests für kritische Schnittstellen und manuelle Tests für die wichtigsten Nutzerinteraktionen."]
 
-== Testarten
+=== Produktrisiko Anmeldung und Registrierung
+
+[cols="3,2,1,1,1,3",options="header"]
+|===
+|Produktrisiko |Betroffen |Wahrscheinlichkeit |Auswirkung |Risikostufe |Begründung und Annahmen
+
+|*R5:* Wenn sich jemand registriert oder einloggt, kann das Backend falsche Eingaben
+durchlassen (z. B. eine E-Mail, die es schon gibt, oder ein zu kurzes Passwort) oder jemanden
+mit falschem Passwort reinlassen. Dann können Fremde die Aufgaben und Daten der WG sehen.
+|US #88 Anmeldung; Sicherheit und Datenschutz
+|mittel
+|hoch
+|*hoch*
+|Der Login im Backend ist gebaut und wurde schon getestet, deshalb ist ein Fehler weniger
+wahrscheinlich. Das Backend muss aber viel prüfen: doppelte E-Mail, Passwortlänge, falsches
+Passwort und Zugriff ohne Login. Es geht um persönliche Daten (DSGVO), deshalb ist die
+Auswirkung hoch.
+|===
+== Testarten 
 
 === Unit-Tests
 
