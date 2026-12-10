@@ -170,3 +170,14 @@ databaseChangeLog:
                   tableName: person
                   columnName: zimmer_id
                   columnDataType: BIGINT
+  - changeSet:
+        id: 8-person-legacy-zimmer-nr-nullable
+        author: Astemir Sheriev
+        preConditions:
+            - onFail: MARK_RAN
+            - columnExists:
+                  tableName: person
+                  columnName: zimmer_nr
+        changes:
+            - sql:
+                  sql: ALTER TABLE person ALTER COLUMN zimmer_nr DROP NOT NULL;

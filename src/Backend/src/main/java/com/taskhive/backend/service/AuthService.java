@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -36,14 +35,14 @@ public class AuthService {
         Person person = new Person();
         person.setName(dto.getName().trim());
         person.setVorname(dto.getVorname().trim());
-        person.setEmail(dto.getEmail());
+        person.setEmail(email);
         person.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
 
         return personRepository.saveAndFlush(person);
     }
 
     @Transactional
-    public Person login(String email, String password){
+    public Person login(String email, String password) {
 
         Person person = personRepository.findByEmail(normalizeEmail(email))
             .orElseThrow(this::invalidCredentials);
