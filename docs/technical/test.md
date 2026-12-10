@@ -78,21 +78,20 @@ Integrationstests für die Kommunikation zwischen Frontend, API, Authentifizieru
 
 **Beschreibung des Risikos**
 
-Wenn die Zugriffskontrolle in TaskHive nicht korrekt umgesetzt ist, könnten nicht angemeldete Benutzer oder Benutzer ohne entsprechende Berechtigung auf geschützte Funktionen und fremde Benutzer- oder WG-Daten zugreifen. Dadurch könnten vertrauliche Informationen eingesehen oder unberechtigte Aktionen ausgeführt werden.
+WWenn die Zugriffskontrolle in TaskHive nicht korrekt umgesetzt ist, könnten nicht angemeldete Benutzer auf geschützte Funktionen und Benutzerdaten zugreifen. Dadurch könnten vertrauliche Informationen eingesehen oder unberechtigte Aktionen ausgeführt werden.
 
 **Mögliche Fehlerszenarien**
 
 - Ein nicht angemeldeter Benutzer kann geschützte Daten abrufen.
 - Ein Benutzer kann auf Daten einer anderen WG zugreifen.
+- Backend-Endpunkte prüfen nicht ausreichend, ob ein Benutzer angemeldet ist.
 - Rollen- oder Berechtigungsprüfungen fehlen oder funktionieren nicht korrekt.
-- Passwörter sind unsicher vom System gespeichert oder weitergeleitet worden
 
 **Abgeleitete Testbedingungen**
 
 1. Versuchen, geschützte Backend-Ressourcen ohne Anmeldung aufzurufen.
 2. Prüfen, ob ein Benutzer ausschließlich auf die Daten seiner eigenen WG zugreifen kann.
-3. Versuchen, über eine manipulierte Anfrage auf Daten eines anderen Benutzers zuzugreifen.
-4. Prüfen, ob Backend-Endpunkte Berechtigungen unabhängig von der Frontend-Navigation kontrollieren.
+3. Prüfen, ob Backend-Endpunkte unberechtigte Anfragen selbstständig ablehnen unabhängig vom Frontend
 5. Nach dem Logout erneut versuchen, auf geschützte Ressourcen zuzugreifen.
 
 **Geeignetes Testniveau**
@@ -179,14 +178,14 @@ Diese Punkte stellen mögliche Ansatzpunkte für weitere Tests dar und sollten b
 
 ---
 
-## 7. Ausblick Sprint 6 & offene Diskussionsfragen
+## 6. Ausblick Sprint 6 & offene Diskussionsfragen
 
 ### Bestehende Risiken und Stabilisierung in Sprint 6
 
 **Ziele für Sprint 6:**
 
 - Automatisierte Integrationstests für Registrierung und Login ergänzen 
-- Doppelte E-Mail-Adressen und unterschiedliche Schreibweisen gezielt testen.
+- Die Backend-Endpunkte gegen unberechtigte Zugriffe absichern.
 - Die automatisierten Tests möglichst dauerhaft in die CI-Pipeline integrieren.
 - Offene Befunde dokumentieren, priorisieren und nachtesten.
 
