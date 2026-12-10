@@ -25,7 +25,7 @@ public class Person {
     private Short age;
 
     @ManyToMany(mappedBy = "personen")
-    private Set<Aufgabe> aufgaben = new HashSet<>();;
+    private Set<Aufgabe> aufgaben = new HashSet<>();
 
 
     @OneToOne
