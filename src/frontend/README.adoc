@@ -1,60 +1,59 @@
 = TaskHive Frontend
 
 TaskHive ist eine CSR-Vue-Anwendung fuer die Organisation von WG-Aufgaben.
-Dieses Verzeichnis enthaelt das Frontend-Grundgeruest.
+Dieses Verzeichnis enthaelt das Frontend und die API-Anbindung an das Spring-Boot-Backend.
 
 == Technischer Fokus
 
 * Frontend-Monolith mit Vue 3, JavaScript und Vite
-* Feature-orientierte Ordnerstruktur
-* API-Gateway als einzige Backend-Grenze aus Frontend-Sicht
-* Lokaler Mock-Adapter fuer Entwicklung ohne Java/Spring-Boot-Backend
-* Vorbereitung auf spaetere Spring-Boot-Microservices hinter dem Gateway
+* Feature-orientierte Ordnerstruktur (`auth`, `persons`, `tasks`)
+* Direkte REST-Anbindung an das Spring-Boot-Backend ueber Vite-Dev-Proxy (`/api` -> `http://localhost:8080`)
+* Optionaler lokaler Mock-Adapter (`VITE_USE_MOCKS=true`) fuer Offline-Tests ohne Datenbank
 
-== Lokaler Start
+== Start mit Backend (Standard)
 
+1. Backend vorbereiten & starten (im Verzeichnis `src/Backend`, PostgreSQL auf Port `5432`):
++
+[source,bash]
+----
+./mvnw generate-sources
+./mvnw spring-boot:run
+----
++
+Swagger-UI der Backend-Endpunkte ist danach unter `http://localhost:8080/docs` erreichbar.
+
+2. Frontend starten (im Verzeichnis `src/frontend`):
++
 [source,bash]
 ----
 npm install
 npm run dev
 ----
 
-Die App laeuft danach standardmaessig mit Mock-Daten.
+== Umgebungsvariablen
 
-== Gateway-Konfiguration
-
-Kopiere bei Bedarf `.env.example` nach `.env.local`.
+Kopiere bei Bedarf `.env.example` nach `.env.local`:
 
 [source,properties]
 ----
-VITE_API_GATEWAY_URL=http://localhost:8080/api
-VITE_USE_MOCKS=true
-----
-
-Wenn das API-Gateway spaeter laeuft:
-
-[source,properties]
-----
+VITE_API_GATEWAY_URL=/api
+VITE_BACKEND_TARGET=http://localhost:8080
 VITE_USE_MOCKS=false
 ----
 
-== Relevante Ordner
+Um lokal ohne laufendes Backend mit Mock-Daten zu testen:
 
-[source,text]
+[source,properties]
 ----
-src/app/              Einstiegspunkt und App-Shell
-src/core/             Konfiguration, HTTP-Client, API-Gateway-Fassade
-src/features/         Fachliche Frontend-Features wie tasks
-src/shared/           Minimale globale Styles
-src/mocks/            Lokale Adapter fuer Entwicklung ohne Backend
+VITE_USE_MOCKS=true
 ----
 
-== Aktueller Durchstich
+== angebundene Backend-Endpunkte
 
-Der aktuelle Frontend-Durchstich zeigt:
-
-* Aufgabenliste fuer eine Beispiel-WG
-* Aufgabe erstellen
-* Aufgabe als erledigt markieren
-* Lade- und Fehlerzustand
-* austauschbaren Task-Adapter: Mock oder API-Gateway
+* `POST /auth/register` (`PersonRegDto`: `vorname`, `name`, `email`, `password`)
+* `POST /auth/login` (`LoginRequest`: `email`, `password`)
+* `GET /person` (`PersonDTO[]`)
+* `POST /person/{personId}/aufgabe/{aufgabeId}` (Zuordnung Person <-> Aufgabe)
+* `GET /aufgabe` (`AufgabeDTO[]`)
+* `POST /aufgabe` (`AufgabeDTO`: `titel`, `beschreibung`, `faelligkeitsdatum`, `status`, `personIds`)
+* `PATCH /aufgabe/{id}/status` (`AufgabeStatus`: `"OFFEN"`, `"IN_BEARBEITUNG"`, `"ERLEDIGT"`)

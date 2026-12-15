@@ -10,7 +10,7 @@
           aria-label="Einstellungen öffnen"
           @click="$emit('openSettings')"
         >
-          AS
+          {{ currentUserInitials }}
         </button>
       </div>
     </header>
@@ -84,7 +84,17 @@
           <div class="board-header">
             <h2>Aufgaben-Board</h2>
             <div class="board-tools">
-              <button type="button">
+              <button
+                type="button"
+                class="board-tool-button"
+                :class="{
+                  'board-tool-button-open': isFilterPanelOpen,
+                  'board-tool-button-active': hasActiveFilters,
+                }"
+                :aria-expanded="isFilterPanelOpen"
+                aria-controls="task-filter-panel"
+                @click="isFilterPanelOpen = !isFilterPanelOpen"
+              >
                 <span class="tool-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <path d="M4 6h16" />
@@ -92,9 +102,12 @@
                     <path d="M10 18h4" />
                   </svg>
                 </span>
-                Filter
+                <span>Filter</span>
+                <span v-if="activeFilterCount > 0" class="filter-count-badge">
+                  {{ activeFilterCount }}
+                </span>
               </button>
-              <button type="button">
+              <button type="button" class="board-tool-button">
                 <span class="tool-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <path d="M8 5v14" />
@@ -105,10 +118,37 @@
                     <path d="M12 19h8" />
                   </svg>
                 </span>
-                Sortieren
+                <span>Sortieren</span>
               </button>
             </div>
           </div>
+
+          <TaskFilterBar
+            v-if="tasks.length > 0 || hasActiveFilters"
+            :are-persons-loading="arePersonsLoading"
+            :date-from="dateFrom"
+            :date-to="dateTo"
+            :due-date-filter-label="dueDateFilterLabel"
+            :due-date-mode="dueDateMode"
+            :exact-date="exactDate"
+            :filtered-count="filteredTasks.length"
+            :has-active-filters="hasActiveFilters"
+            :is-due-date-filter-active="isDueDateFilterActive"
+            :is-open="isFilterPanelOpen"
+            :persons="persons"
+            :selected-person-ids="selectedPersonIds"
+            :selected-persons="selectedPersons"
+            :total-count="tasks.length"
+            @clear-due-date="clearDueDateFilter"
+            @clear-persons="clearPersonFilter"
+            @reset-all="resetAllFilters"
+            @set-persons="setSelectedPersonIds"
+            @toggle-person="togglePerson"
+            @update:date-from="dateFrom = $event"
+            @update:date-to="dateTo = $event"
+            @update:due-date-mode="setDueDateMode"
+            @update:exact-date="exactDate = $event"
+          />
 
           <p v-if="isLoading" class="state-message">Aufgaben werden geladen...</p>
           <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
@@ -116,11 +156,64 @@
             Keine Aufgaben vorhanden.
           </p>
 
-          <TaskList v-if="tasks.length > 0" :tasks="tasks" @mark-done="markTaskDone" />
+          <div
+            v-if="!isLoading && tasks.length > 0 && filteredTasks.length === 0"
+            class="panel empty-filter-state"
+          >
+            <h3>Keine passenden Aufgaben gefunden</h3>
+            <p>
+              Für die ausgewählten Personen- oder Fälligkeitsfilter gibt es aktuell keine Aufgaben.
+            </p>
+            <button type="button" class="primary-action" @click="resetAllFilters">
+              Filter zurücksetzen
+            </button>
+          </div>
+
+          <TaskList
+            v-if="filteredTasks.length > 0"
+            :tasks="filteredTasks"
+            @mark-done="markTaskDone"
+            @start-progress="startTaskProgress"
+          />
+        </section>
+
+        <section v-if="activeView === 'settings' && currentUser" class="panel profile-settings-card">
+          <div class="profile-settings-header">
+            <div class="avatar avatar-yellow profile-settings-avatar">
+              {{ currentUserInitials }}
+            </div>
+            <div>
+              <h2>{{ currentUser.vorname }} {{ currentUser.name }}</h2>
+              <p>{{ currentUser.email }}</p>
+            </div>
+          </div>
+
+          <dl class="profile-details-grid">
+            <div>
+              <dt>Vorname</dt>
+              <dd>{{ currentUser.vorname }}</dd>
+            </div>
+            <div>
+              <dt>Nachname</dt>
+              <dd>{{ currentUser.name }}</dd>
+            </div>
+            <div>
+              <dt>E-Mail-Adresse</dt>
+              <dd>{{ currentUser.email }}</dd>
+            </div>
+            <div>
+              <dt>Rolle</dt>
+              <dd>{{ currentUser.role || 'Mitglied' }}</dd>
+            </div>
+          </dl>
+
+          <button type="button" class="profile-logout-button" @click="$emit('logout')">
+            Abmelden
+          </button>
         </section>
 
         <section v-if="isComingSoonView" class="panel coming-soon-page">
-          <h2>{{ pageTitle }}</h2>
+          <h2>{{ activeView === 'settings' ? 'Weitere Einstellungen' : pageTitle }}</h2>
           <p>{{ comingSoonText }}</p>
         </section>
       </div>
@@ -163,9 +256,12 @@
 <script setup>
 import { computed, ref } from 'vue'
 
+import { getInitialsFromProfile } from '@/features/auth/composables/useAuth'
 import TaskCreateForm from '@/features/tasks/components/TaskCreateForm.vue'
+import TaskFilterBar from '@/features/tasks/components/TaskFilterBar.vue'
 import TaskList from '@/features/tasks/components/TaskList.vue'
 import { usePersons } from '@/features/persons/composables/usePersons'
+import { getTodayIsoDate, useTaskFilter } from '@/features/tasks/composables/useTaskFilter'
 import { useTasks } from '@/features/tasks/composables/useTasks'
 
 const props = defineProps({
@@ -173,15 +269,75 @@ const props = defineProps({
     type: String,
     default: 'dashboard',
   },
+  currentUser: {
+    type: Object,
+    default: null,
+  },
 })
 
-defineEmits(['openCreate', 'openSettings'])
+defineEmits(['openCreate', 'openSettings', 'logout'])
 
-const { tasks, isLoading, errorMessage, createTask, markTaskDone } = useTasks()
+const currentUserInitials = computed(() => getInitialsFromProfile(props.currentUser))
+
+const { tasks, isLoading, errorMessage, createTask, startTaskProgress, markTaskDone } = useTasks()
 const { persons, arePersonsLoading, personsErrorMessage } = usePersons()
 
-const openTasks = computed(() => tasks.value.filter((task) => task.status === 'open'))
-const doneTasks = computed(() => tasks.value.filter((task) => task.status === 'done'))
+const personById = computed(() => {
+  const map = new Map()
+  for (const person of persons.value) {
+    map.set(Number(person.id), person)
+  }
+  return map
+})
+
+const enrichedTasks = computed(() =>
+  tasks.value.map((task) => {
+    const candidateIds =
+      Array.isArray(task.personIds) && task.personIds.length > 0
+        ? task.personIds
+        : task.personId != null
+          ? [task.personId]
+          : []
+
+    const resolvedNames = candidateIds
+      .map((id) => personById.value.get(Number(id)))
+      .filter(Boolean)
+      .map((person) => `${person.vorname} ${person.name}`.trim())
+
+    return {
+      ...task,
+      assigneeName:
+        resolvedNames.length > 0 ? resolvedNames.join(', ') : (task.assigneeName || ''),
+    }
+  }),
+)
+
+const isFilterPanelOpen = ref(true)
+
+const {
+  selectedPersonIds,
+  dueDateMode,
+  exactDate,
+  dateFrom,
+  dateTo,
+  isDueDateFilterActive,
+  hasActiveFilters,
+  activeFilterCount,
+  selectedPersons,
+  dueDateFilterLabel,
+  filteredTasks,
+  togglePerson,
+  clearPersonFilter,
+  setSelectedPersonIds,
+  setDueDateMode,
+  clearDueDateFilter,
+  resetAllFilters,
+} = useTaskFilter(enrichedTasks, persons)
+
+const openTasks = computed(() =>
+  enrichedTasks.value.filter((task) => task.status === 'open' || task.status === 'in_progress'),
+)
+const doneTasks = computed(() => enrichedTasks.value.filter((task) => task.status === 'done'))
 const activeView = computed(() => props.activeView)
 const showsCreateForm = computed(() => ['dashboard', 'create'].includes(activeView.value))
 const showsTaskBoard = computed(() => ['dashboard', 'tasks'].includes(activeView.value))
@@ -192,19 +348,20 @@ const isComingSoonView = computed(() =>
 const isStandaloneView = computed(() => activeView.value !== 'dashboard')
 const successMessage = ref('')
 const dueTodayCount = computed(() => {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = getTodayIsoDate()
   return openTasks.value.filter((task) => task.dueDate === today).length
 })
 
 const pageTitle = computed(() => {
+  const greetingName = props.currentUser?.vorname || 'Alex'
   const titles = {
-    dashboard: 'Guten Tag, Alex',
+    dashboard: `Guten Tag, ${greetingName}`,
     tasks: 'Aufgabenliste',
     create: 'Aufgabe erstellen',
     calendar: 'Kalender',
     chat: 'WG-Chat',
     stats: 'Statistiken',
-    settings: 'Einstellungen',
+    settings: 'Profil & Einstellungen',
   }
 
   return titles[activeView.value] ?? 'TaskHive'
@@ -246,11 +403,21 @@ function avatarClass(id) {
 }
 
 function taskCountForPerson(personId) {
-  return openTasks.value.filter((task) => Number(task.personId) === Number(personId)).length
+  const targetId = Number(personId)
+  return openTasks.value.filter((task) => {
+    if (Array.isArray(task.personIds) && task.personIds.length > 0) {
+      return task.personIds.map(Number).includes(targetId)
+    }
+    return Number(task.personId) === targetId
+  }).length
 }
 
 async function handleCreateTask(input) {
-  await createTask(input)
+  const created = await createTask(input)
+  if (!created) {
+    return
+  }
+
   successMessage.value = 'Aufgabe wurde erstellt.'
   window.setTimeout(() => {
     successMessage.value = ''

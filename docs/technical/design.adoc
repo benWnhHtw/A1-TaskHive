@@ -89,50 +89,59 @@ zusammengehörige Einheit von Code mit einer klar definierten Aufgabe._
 
 === Komponentendiagramm
 
-//Beipielhaftes Komponentendiagramm, das die Hauptkomponenten und ihre Schnittstellen zeigt
-//Die tatsächlichen Komponenten müssen auf das konkrete Projekt zugeschnitten sein
 [plantuml, component-diagram, svg]
 ....
 @startuml
+skinparam monochrome true
+skinparam defaultFontSize 12
 
-' source: https://github.com/plantuml-stdlib/C4-PlantUML
-' C4 Model
-!include <c4/C4_Component.puml>
-
-LAYOUT_WITH_LEGEND()
-
-title Component Diagram – [Systemname]
-
-Container_Boundary(frontend, "Frontend") {
-  Component(booking_ui, "Buchungskomponente", "z. B. React / Angular", "Ermöglicht Nutzern das Erstellen und Verwalten von Buchungen")
-  Component(auth_ui, "Authentifizierungskomponente", "z. B. React / Angular", "Handhabt Login, Logout und Session-Management")
-  Component(shared_ui, "Gemeinsame UI-Komponenten", "z. B. Design System", "Wiederverwendbare UI-Elemente wie Buttons, Formulare, Navigation")
+package "Frontend (Vue/Vite)" {
+  [App.vue] as app
+  [TaskDashboardView] as dashboard
+  [TaskCreateForm] as createForm
+  [TaskList] as taskList
+  [useTasks] as useTasks
+  [usePersons] as usePersons
+  [apiGateway] as apiGateway
+  [MockTaskGateway] as mockTask
+  [TaskGatewayClient] as taskClient
 }
 
-Container_Boundary(backend, "Backend") {
-  Component(booking_ctrl, "Buchungs-Controller", "z. B. REST Controller", "Nimmt eingehende Buchungsanfragen entgegen und delegiert an den Service")
-  Component(booking_svc, "Buchungs-Service", "z. B. Spring Service", "Enthält die Buchungslogik und orchestriert Repository und Benachrichtigung")
-  Component(user_svc, "Nutzer-Service", "z. B. Spring Service", "Verwaltung von Nutzerdaten und Authentifizierungslogik")
-  Component(notification_svc, "Benachrichtigungs-Service", "z. B. Spring Service", "Erstellt und versendet Benachrichtigungen an Nutzer:innen")
+package "Backend (Spring Boot)" {
+  [AufgabeController] as aufgabeController
+  [PersonController] as personController
+  [AufgabeService] as aufgabeService
+  [PersonService] as personService
+  [AufgabeRepository] as aufgabeRepository
+  [PersonRepository] as personRepository
+  [AufgabeMapper] as aufgabeMapper
+  [PersonMapper] as personMapper
+  [AufgabeDTO / PersonDTO] as dto
 }
 
-Container_Boundary(persistence, "Persistenz") {
-  Component(booking_repo, "Buchungs-Repository", "z. B. JPA Repository", "Datenzugriff für Buchungsentitäten")
-  Component(user_repo, "Nutzer-Repository", "z. B. JPA Repository", "Datenzugriff für Nutzerentitäten")
-  ContainerDb(db, "Datenbank", "z. B. PostgreSQL", "Persistente Datenhaltung für alle Entitäten")
-}
+database "PostgreSQL" as db
 
-System_Ext(ext, "Externer E-Mail-Dienst", "Zustellung von E-Mail-Benachrichtigungen, z. B. via SMTP")
+app --> dashboard
+dashboard --> createForm
+dashboard --> taskList
+dashboard --> useTasks
+dashboard --> usePersons
+useTasks --> apiGateway
+usePersons --> apiGateway
+apiGateway --> mockTask : aktuell standardmäßig
+apiGateway --> taskClient : bei VITE_USE_MOCKS=false
 
-Rel(booking_ui, booking_ctrl, "sendet Buchungsanfragen", "REST / HTTPS")
-Rel(auth_ui, user_svc, "authentifiziert Nutzer:in", "REST / HTTPS")
-Rel(booking_ctrl, booking_svc, "delegiert an", "Java API")
-Rel(booking_svc, booking_repo, "liest / schreibt Buchungen", "JPA")
-Rel(booking_svc, notification_svc, "löst Benachrichtigung aus", "Java API")
-Rel(user_svc, user_repo, "liest / schreibt Nutzerdaten", "JPA")
-Rel(booking_repo, db, "persistiert Daten", "SQL")
-Rel(user_repo, db, "persistiert Daten", "SQL")
-Rel(notification_svc, ext, "sendet E-Mails über", "SMTP")
+taskClient --> aufgabeController : REST / JSON
+aufgabeController --> aufgabeService
+personController --> personService
+aufgabeService --> aufgabeRepository
+personService --> personRepository
+aufgabeService --> aufgabeMapper
+personService --> personMapper
+aufgabeMapper --> dto
+personMapper --> dto
+aufgabeRepository --> db
+personRepository --> db
 
 @enduml
 ....
@@ -143,29 +152,57 @@ Rel(notification_svc, ext, "sendet E-Mails über", "SMTP")
 |===
 | Komponente | Verantwortung | Schnittstellen
 
-| [z. B. Buchungs-Controller]
-| HTTP-Anfragen für Buchungsvorgänge entgegennehmen;
-  Eingaben validieren; Antworten zurückgeben
-| REST-API (eingehend); Buchungs-Service (ausgehend)
+| App.vue
+| Stellt die grundlegende App-Shell, Navigation und aktive View bereit.
+| Vue-Komponenten
 
-| [z. B. Buchungs-Service]
-| Buchungslogik koordinieren; Verfügbarkeit prüfen;
-  Transaktionen verwalten; Benachrichtigungen auslösen
-| Buchungs-Repository; Benachrichtigungs-Service
+| TaskDashboardView
+| Zentrale Ansicht für Dashboard, Aufgabenliste, Erstellen von Aufgaben und Seitenbereiche.
+| TaskCreateForm, TaskList, useTasks, usePersons
 
-| [z. B. Buchungs-Repository]
-| Buchungsdaten lesen und schreiben;
-  Datenbankabfragen kapseln
-| Datenbank (JPA / SQL)
+| TaskCreateForm
+| Erfasst Eingaben für neue Aufgaben und übergibt sie an die View.
+| Vue Events
 
-| [z. B. Benachrichtigungs-Service]
-| E-Mail-Benachrichtigungen versenden;
-  Vorlagen verwalten
-| Externer SMTP-Dienst
+| TaskList
+| Zeigt vorhandene Aufgaben an und ermöglicht das Markieren als erledigt.
+| Vue Props / Events
 
-| [Weitere Komponente]
-| [Verantwortung]
-| [Schnittstellen]
+| useTasks
+| Verwaltet Aufgabenstatus im Frontend und ruft das API-Gateway für Laden, Erstellen und Aktualisieren auf.
+| apiGateway.tasks
+
+| usePersons
+| Verwaltet Personenstatus im Frontend und ruft das API-Gateway für Personen auf.
+| apiGateway.persons
+
+| apiGateway
+| Bündelt die Kommunikation aus Frontend-Sicht und entscheidet abhängig von der Konfiguration zwischen Mock-Adapter und echtem Backend-Client.
+| Mock-Gateways oder REST-Clients
+
+| AufgabeController
+| Stellt REST-Endpunkte für Aufgaben bereit und liefert bzw. verarbeitet AufgabeDTO.
+| HTTP / JSON, AufgabeService
+
+| PersonController
+| Stellt REST-Endpunkte für Personen bereit und liefert bzw. verarbeitet PersonDTO.
+| HTTP / JSON, PersonService
+
+| AufgabeService
+| Koordiniert fachliche Abläufe für Aufgaben und nutzt Mapper sowie Repository.
+| AufgabeRepository, AufgabeMapper
+
+| PersonService
+| Koordiniert fachliche Abläufe für Personen und Aufgaben-Zuweisungen.
+| PersonRepository, PersonMapper
+
+| Mapper
+| Wandeln Entities in DTOs und DTOs in Entities um.
+| MapStruct
+
+| Repositories
+| Kapseln den Datenbankzugriff über Spring Data JPA.
+| PostgreSQL / JPA
 |===
 
 ---
@@ -176,43 +213,58 @@ Sequenzdiagramme zeigen, wie Komponenten bei typischen Abläufen zusammenarbeite
 Dokumentiert werden hier nur die wichtigsten und komplexesten Flüsse —
 nicht jede einfache CRUD-Operation.
 
-=== [Flussname, z. B. Raum buchen]
+=== Aufgabe erstellen
 
-_Beschreibe kurz, was dieser Ablauf zeigt und warum er dokumentiert wird._
+_Dieser Ablauf zeigt den Zielzustand für das Erstellen einer Aufgabe über das Frontend und das Backend. Aktuell ist der Frontend-Nutzerfluss über Mock-Daten demonstrierbar; backendseitig existiert bereits ein REST-Endpunkt, der AufgabeDTO verarbeitet._
 
-//Beispielhaftes Sequenzdiagramm für den Buchungsprozess
-//Die tatsächlichen Flüsse müssen auf das konkrete Projekt zugeschnitten sein
-
-[plantuml, sequence-booking, svg]
+[plantuml, sequence-create-task, svg]
 ....
 @startuml
 skinparam monochrome true
 skinparam defaultFontSize 12
 
 actor "Nutzer:in" as user
-participant "Buchungs-\nController" as ctrl
-participant "Buchungs-\nService" as svc
-participant "Buchungs-\nRepository" as repo
-participant "Benachrichtigungs-\nService" as notify
+participant "TaskCreateForm" as form
+participant "TaskDashboardView" as view
+participant "useTasks" as composable
+participant "apiGateway" as gateway
+participant "TaskGatewayClient" as client
+participant "AufgabeController" as controller
+participant "AufgabeService" as service
+participant "AufgabeRepository" as repo
+database "PostgreSQL" as db
 
-user -> ctrl : POST /buchungen\n{raumId, zeitraum}
-ctrl -> ctrl : Eingabe validieren
-ctrl -> svc : buchungErstellen(raumId, zeitraum, nutzerId)
-svc -> repo : istVerfuegbar(raumId, zeitraum)
-repo --> svc : true
-svc -> repo : buchungSpeichern(buchung)
-repo --> svc : gespeicherteBuchung
-svc -> notify : bestaetigungSenden(buchung)
-notify --> svc : OK
-svc --> ctrl : buchung
-ctrl --> user : 201 Created\n{buchungsId, details}
+user -> form : Aufgabe eingeben
+form -> view : submit(input)
+view -> composable : createTask(input)
+composable -> gateway : tasks.createTask(input)
+
+alt Mock-Modus
+  gateway -> gateway : createMockTaskGateway()
+  gateway --> composable : erstellte Mock-Aufgabe
+else Backend-Modus
+  gateway -> client : createTask(input)
+  client -> controller : POST /aufgabe\nAufgabeDTO
+  controller -> service : createAufgabe(dto)
+  service -> repo : save(entity)
+  repo -> db : INSERT
+  db --> repo : gespeicherte Aufgabe
+  repo --> service : Aufgabe
+  service --> controller : AufgabeDTO
+  controller --> client : 200 OK\nAufgabeDTO
+  client --> gateway : normalisierte Aufgabe
+end
+
+gateway --> composable : Aufgabe
+composable --> view : Aufgabenliste aktualisiert
+view --> user : Erfolgsmeldung anzeigen
 
 @enduml
 ....
 
 ---
 
-=== [Weiterer Fluss, z. B. Fehlerfall: Raum nicht verfügbar]
+=== Weiterer Fluss, z. B. Fehlerfall: Raum nicht verfügbar
 
 [plantuml, sequence-conflict, svg]
 ....
@@ -250,44 +302,47 @@ Dieses Dokument zeigt ausschließlich die technische Persistenzstruktur.
 
 === Datenbankmodell
 
-//beispielhaftes ER-Diagramm für das Datenmodell
-//Die tatsächlichen Tabellen und Spalten müssen auf das konkrete Projekt zugeschnitten sein
-
 [plantuml, data-model, svg]
 ....
 @startuml
 skinparam monochrome true
 skinparam defaultFontSize 12
 
-entity "nutzer" as user {
-  * id : UUID <<PK>>
+entity "person" as person {
+  * id : BIGINT <<PK>>
   --
-  * email : VARCHAR(255) <<UNIQUE>>
-  * name : VARCHAR(100)
-  * erstellt_am : TIMESTAMP
+  * name : VARCHAR
+  * vorname : VARCHAR
+  erreichbarkeit : BOOLEAN
+  age : SMALLINT
+  zimmer_id : BIGINT <<FK>>
 }
 
-entity "raum" as room {
-  * id : UUID <<PK>>
+entity "aufgabe" as aufgabe {
+  * id : BIGINT <<PK>>
   --
-  * bezeichnung : VARCHAR(100)
-  * kapazitaet : INTEGER
-  * standort : VARCHAR(100)
+  * titel : VARCHAR
+  beschreibung : VARCHAR
+  faelligkeitsdatum : DATE
+  * status : VARCHAR
 }
 
-entity "buchung" as booking {
-  * id : UUID <<PK>>
+entity "zimmer" as zimmer {
+  * id : BIGINT <<PK>>
   --
-  * nutzer_id : UUID <<FK>>
-  * raum_id : UUID <<FK>>
-  * beginn : TIMESTAMP
-  * ende : TIMESTAMP
-  * status : VARCHAR(20)
-  * erstellt_am : TIMESTAMP
+  zimmer_nr : INTEGER
+  wg_nr : BIGINT
 }
 
-user ||--o{ booking : "gibt auf"
-room ||--o{ booking : "ist Gegenstand von"
+entity "person_aufgabe" as person_aufgabe {
+  * person_id : BIGINT <<FK>>
+  * aufgabe_id : BIGINT <<FK>>
+}
+
+person "0..1" -- "1" zimmer : wohnt in
+person "0..*" -- "0..*" aufgabe : ist zugeordnet
+person ||--o{ person_aufgabe
+aufgabe ||--o{ person_aufgabe
 
 @enduml
 ....
@@ -298,43 +353,53 @@ room ||--o{ booking : "ist Gegenstand von"
 |===
 | Tabelle | Spalte | Beschreibung & Besonderheiten
 
-.4+| nutzer
-| id | UUID als Primärschlüssel; wird vom System generiert
-| email | Eindeutig; wird für Login und Benachrichtigungen verwendet
-| name | Anzeigename; kein Pflichtfeld nach DSGVO-Anforderung
-| erstellt_am | Automatisch gesetzt; nicht änderbar
+.6+| person
+| id | Primärschlüssel; wird automatisch generiert
+| name | Nachname der Person; Pflichtfeld
+| vorname | Vorname der Person; Pflichtfeld
+| erreichbarkeit | Gibt an, ob die Person grundsätzlich erreichbar/verfügbar ist
+| age | Alter der Person
+| zimmer_id | Fremdschlüssel auf das zugeordnete Zimmer
 
-.4+| buchung
-| id | UUID als Primärschlüssel
-| status | Enum-Werte: `AKTIV`, `STORNIERT`, `ABGELAUFEN`
-| beginn / ende | Beide Zeitpunkte inklusive; keine Überschneidung per DB-Constraint
-| nutzer_id / raum_id | Fremdschlüssel; kein Cascade Delete — Buchungen bleiben erhalten
+.5+| aufgabe
+| id | Primärschlüssel; wird automatisch generiert
+| titel | Titel der Aufgabe; Pflichtfeld
+| beschreibung | Optionale Beschreibung der Aufgabe
+| faelligkeitsdatum | Datum, bis wann die Aufgabe erledigt werden soll
+| status | Status der Aufgabe, z. B. OFFEN oder ERLEDIGT
 
-| [Weitere Tabelle]
-| [Spalte]
-| [Beschreibung]
+.3+| zimmer
+| id | Primärschlüssel; wird automatisch generiert
+| zimmer_nr | Zimmernummer innerhalb der WG
+| wg_nr | Nummer oder Kennung der WG
+
+.2+| person_aufgabe
+| person_id | Fremdschlüssel auf Person
+| aufgabe_id | Fremdschlüssel auf Aufgabe
 |===
 
 === Datenbankmigrationen
 
-_Schemaänderungen werden nicht manuell durchgeführt, sondern über Migrationsskripte
-versioniert. So ist der Datenbankzustand jederzeit reproduzierbar._
+_Schemaänderungen sollen über Liquibase versioniert werden. Dadurch ist nachvollziehbar, welche Tabellen und Beziehungen wann eingeführt wurden._
 
 [cols="1,3", options="header"]
 |===
 | Aspekt | Beschreibung
 
 | Werkzeug
-| [z. B. Flyway / Liquibase]
+| Liquibase
 
 | Speicherort
-| [z. B. `src/main/resources/db/migration/`]
+| `src/Backend/src/main/resources/db.changelog/`
 
-| Namenskonvention
-| [z. B. `V001__initiales_schema.sql`, `V002__buchung_status_spalte.sql`]
+| Master-Changelog
+| `src/Backend/src/main/resources/db.changelog/db.changelog-master.yaml`
 
 | Regel
-| Bestehende Migrationsskripte werden *nie* verändert — nur neue hinzugefügt
+| Neue Schemaänderungen werden als neue Changesets ergänzt. Bestehende Changesets sollen nach dem Merge nicht mehr verändert werden.
+
+| Aktueller Hinweis
+| Im aktuellen Entwicklungsstand ist zusätzlich `spring.jpa.hibernate.ddl-auto=update` aktiviert. Für einen stabilen Abgabestand sollte entschieden werden, ob das Schema vollständig über Liquibase gepflegt wird.
 |===
 
 == Eingesetzte Muster & Konventionen
@@ -399,17 +464,22 @@ Problem auf unterschiedliche Weise lösen._
 | Aspekt | Konvention
 
 | URL-Struktur
-| Ressourcenorientiert im Plural: `/buchungen`, `/raeume`, `/nutzer`
+| Ressourcenorientiert; aktuelle Backend-Endpunkte sind z. B. `/person` und `/aufgabe`.
 
 | HTTP-Methoden
-| GET = lesen; POST = erstellen; PUT = ersetzen; PATCH = teilweise ändern;
-  DELETE = löschen
+| GET = lesen; POST = erstellen; PATCH/PUT = ändern; DELETE = löschen.
 
 | Antwortformat
-| JSON in allen Fällen; Datumsformat ISO 8601: `2024-06-01T09:00:00Z`
+| JSON in allen Fällen; Datumsformat für Fälligkeitsdaten: ISO-Format `YYYY-MM-DD`.
+
+| DTOs
+| REST-Endpunkte geben DTOs zurück, z. B. `PersonDTO` und `AufgabeDTO`.
+
+| OpenAPI
+| OpenAPI wird aktuell zur Beschreibung und Generierung der DTO-Strukturen verwendet. Die vollständige Dokumentation der REST-Pfade ist noch zu ergänzen.
 
 | Versionierung
-| [z. B. URL-Präfix `/api/v1/` - Version nur erhöhen bei Breaking Changes]
+| Aktuell noch keine API-Versionierung. Falls Breaking Changes entstehen, kann später ein Präfix wie `/api/v1` eingeführt werden.
 |===
 
 _Diagramme in diesem Dokument sollten den aktuellen Stand des Codes widerspiegeln.
