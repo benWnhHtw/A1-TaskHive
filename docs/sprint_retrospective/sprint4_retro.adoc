@@ -1,0 +1,208 @@
+= Sprint Retrospektive
+:toc:
+:toc-title: Inhalt
+:icons: font
+
+Sprint: 4
+Datum: 24.11.2026
+Teilnehmende: __________  
+Scrum Master / Moderation: s88672
+
+== Ziel der Retrospektive
+
+Am Ende dieser Retrospektive wollen wir eine konkrete Änderung festlegen, die unsere Zusammenarbeit und Qualität im nächsten Sprint verbessert.
+
+== 1. Rückblick auf den letzten Sprint
+
+=== Individuen
+
+Wie ging es den einzelnen Personen im Sprint?
+
+[cols="1,3", options="header"]
+|===
+| Beobachtung | Notizen
+
+| Belastung / Fokus
+| im nächsten Sprint soll besser und vor allem klarer aufgeteilt und nicht alles auf einmal gestemmt werden
+
+| Motivation / Stimmung
+|  Hilfsbereitschaft bei Testdesign, Umsetzung und Risikobewertung
+
+| Klarheit über Aufgaben
+| Formulierungen (z. B. was genau bei Risikobewertung, Design Impact oder „zusammengehörige User Stories“ erwartet wird)
+
+| Unterstützung im Team
+| Gemeinsame Einleitung technisches Verständnis; gegenseitige Unterstützung bei Tests, Umsetzung, Doku und Abstimmungen zugesagt
+|===
+
+=== Interaktionen
+
+Wie war die Zusammenarbeit im Team?
+
+[cols="1,3", options="header"]
+|===
+| Thema | Notizen
+
+| Kommunikation
+| Noch nicht sehr ausgeprägt; gerne mehr Einbringungen was Ideen oder Vorschläge betrifft
+
+| Abstimmung
+| Terminabstimmung für Fachaustausch soll zeitnah laufen
+
+| Hilfe untereinander
+|  bei Testdesign, Umsetzung, Risikobewertung und Fachaustausch soll stärker zusammengearbeitet werden
+
+| Konflikte / Missverständnisse
+|  Unsicherheiten beim Verständnis von Aufgabenstellungen und Backlog-Stand
+|===
+
+=== Prozesse
+
+Wie liefen unsere Scrum-Events und Arbeitsabläufe?
+
+[cols="1,3", options="header"]
+|===
+| Prozess | Notizen
+
+| Sprint Planning
+|  künftig Aufgaben wie Risikobewertung, Doku und Fachaustausch noch bewusster einplanen
+
+| Daily Scrum
+| Teilweise spontane Absagen; künftig besser aufeinander abstimmen, ggf. Termin verschieben oder Aufgaben/Infos vorab teilen
+
+| Refinement
+|  Backlog wird teils nicht häufig genug aktualisiert (erledigte Punkte stehen noch unter To-do)
+
+| Sprint Review
+| Kern-Features und Frontend-Backend-Anbindung umgesetzt und getestet; Analysen (Design Impact, Ist-/Soll-Zustand, Gestaltungsaspekte) 
+|===
+
+=== Werkzeuge
+
+Haben unsere Tools geholfen oder gebremst?
+
+[cols="1,3", options="header"]
+|===
+| Werkzeug / Bereich | Notizen
+
+| Microsoft Teams
+| Klappt hervorragend
+
+| Discord
+| Wenig genutzt
+
+| WhatsApp
+| Teils langsame Antworten, aber gut für schnelle Abstimmungen und Termine
+
+| Dokumentation
+| Wunsch nach mehr Doku/Analyse, früherer Aufteilung
+
+| Entwicklungsumgebung
+| VS Code ausreichend und IntelliJ IDEA für Frontend und Backend ausreichend
+|===
+
+=== Definition of Done
+
+War klar, wann etwas wirklich fertig ist?
+
+[cols="1,3", options="header"]
+|===
+| Frage | Antwort / Notizen
+
+| War unsere Definition of Done klar?
+| Ja
+
+| Wurde sie eingehalten?
+| Ja, alles was vorgenommen wurde, wurde auch Ende des Sprints umgesetzt
+
+| Wo gab es Abweichungen?
+| Kaum Abweichungen
+
+| Muss die Definition of Done angepasst werden?
+| Nicht nötig
+|===
+
+
+== 4. Falsche Annahmen
+
+* Annahme, dass unklare Aufgabenstellungen (z. B. Risikobewertung, Design Impact, Zusammenhänge zwischen User Stories) sich von selbst klären – stattdessen braucht es frühzeitiges Nachfragen, Kurzaustausch und gemeinsame Einordnung.
+* Annahme, dass Dokumentation, Analysen und Fachaustausch-Vorbereitung erst gegen Ende oder nebenbei erledigt werden können – in der Praxis entsteht dadurch Zeitdruck und fehlender Überblick im Team.
+* Annahme, dass der Backlog-Status immer aktuell ist – erledigte oder angebundene Dinge standen teils noch als offen/To-do da, was die Orientierung erschwert.
+
+
+
+
+== 5. Mögliche Verbesserungen
+
+Welche Änderungen könnten helfen?
+
+[cols="1,3,1,1,1", options="header"]
+|===
+| Nr. | Verbesserung | Wirkung | Machbarkeit | Einfluss
+
+| 1
+| Kommunikation & Einbindung im Team (mehr Austausch, Ideen einbringen, Einblick in den Gesamtstand)
+| mittel
+| mittel
+| hoch
+
+| 2
+| Beteiligung im Meeting & frühzeitige Abstimmung (u. a. Fachaustausch rechtzeitig terminieren)
+| hoch
+| mittel
+| hoch
+
+
+| 3
+| Regelmäßigere Backlog-Pflege, frühere Doku-/Analyse-Aufteilung sowie Test- und Risikobewertung in zwei Schritten (Design/Umsetzung + Nachtesten/Nachbewerten)
+| hoch
+| mittel
+| hoch
+|===
+
+
+== 6. Aufnahme ins Sprint Backlog
+
+Muss aus der Maßnahme ein sichtbares Backlog Item werden?
+
+[cols="1,3", options="header"]
+|===
+| Frage | Antwort
+
+| Wird daraus Arbeit im nächsten Sprint?
+| Ja
+
+| Backlog Item / Task
+| Backlog regelmäßig pflegen, Aufgaben/Doku/Risikobewertung früher im Sprint verteilen, Fachaustausch-Termin zeitnah abstimmen und Setup-Erklärung (Backend/DB) bereitstellen
+
+| Priorität
+| __________
+
+| Akzeptanzkriterium
+| Backlog-Einträge sind aktuell, Verantwortlichkeiten für Umsetzung, Tests, Risikobewertung und Doku sind früh geklärt und der Termin für den Fachaustausch ist abgestimmt
+|===
+
+== 7. Abschluss
+
+=== Check-out
+
+Jede Person beantwortet kurz:
+
+Was nehme ich aus dieser Retrospektive mit?
+
+[cols="1,4", options="header"]
+|===
+| Person | Aussage
+
+| __________
+| __________
+
+| __________
+| __________
+
+| __________
+| __________
+
+| __________
+| __________
+|===
