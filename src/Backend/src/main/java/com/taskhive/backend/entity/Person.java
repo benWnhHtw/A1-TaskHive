@@ -25,11 +25,17 @@ public class Person {
     private Short age;
 
     @ManyToMany(mappedBy = "personen")
-    private Set<Aufgabe> aufgaben = new HashSet<>();;
+    private Set<Aufgabe> aufgaben = new HashSet<>();
 
 
     @OneToOne
     @JoinColumn(name = "zimmer_id")
     private Zimmer zimmer;
+
+    @Column(unique = true)
+    private String email;
+
+    @Column(name = "password_hash")
+    private String passwordHash;
 
 }

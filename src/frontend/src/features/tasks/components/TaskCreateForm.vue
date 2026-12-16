@@ -39,6 +39,7 @@
 import { reactive } from 'vue'
 
 import AssigneeSelect from '@/features/persons/components/AssigneeSelect.vue'
+import { getTodayIsoDate } from '@/features/tasks/composables/useTaskFilter'
 
 const props = defineProps({
   persons: {
@@ -61,7 +62,7 @@ const form = reactive({
   title: '',
   description: '',
   personId: '',
-  dueDate: new Date().toISOString().slice(0, 10),
+  dueDate: getTodayIsoDate(),
 })
 
 function submitTask() {

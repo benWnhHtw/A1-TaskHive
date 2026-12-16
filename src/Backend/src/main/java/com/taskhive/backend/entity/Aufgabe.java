@@ -26,8 +26,9 @@ public class Aufgabe {
     @Column
     private LocalDate faelligkeitsdatum;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status;
+    private AufgabeStatus status;
 
     @ManyToMany
     @JoinTable(

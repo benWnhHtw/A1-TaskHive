@@ -127,6 +127,8 @@ Technische Implementierungsdetails gehören nicht hierher!
 | Externe Person, die zeitweise Zugang zu bestimmten Informationen oder Aufgaben erhalten kann.
 | Gast, Besuchsperson
 
+|===
+
 == Domänenmodell
 
 _Das Domänenmodell zeigt die wichtigsten fachlichen Konzepte (Entitäten) und ihre Beziehungen.
