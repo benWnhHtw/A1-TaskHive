@@ -1,0 +1,31 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # DNS von Docker: so findet nginx das Backend auch nach dessen Neustart wieder
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+
+    # /api/person -> Backend /person (wie der Proxy in vite.config.js)
+    location /api/ {
+        set $backend "${BACKEND_URL}";
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Dateien in assets/ haben einen Hash im Namen und dürfen lange gecacht werden
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # Alles andere geht an die Vue-App
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}

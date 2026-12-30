@@ -1,0 +1,9 @@
+node_modules
+dist
+.vite
+.npm-cache
+.env
+.env.*
+Dockerfile
+.dockerignore
+README.adoc
