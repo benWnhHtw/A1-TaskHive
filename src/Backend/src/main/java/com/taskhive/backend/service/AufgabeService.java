@@ -61,7 +61,7 @@ public class AufgabeService {
         }
 
 
-        return aufgabeMapper.toAufgabeDTO(aufgabeRepository.save(aufgabeMapper.toAufgabe(aufgabeDTO)));
+        return aufgabeMapper.toAufgabeDTO(aufgabeRepository.save(aufgabe));
     }
 
     @Transactional
