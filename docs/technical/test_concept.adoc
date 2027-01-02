@@ -134,6 +134,101 @@ Hier werden alle Tests aufgeführt, die nicht automatisiert werden können.
 | [z. B. Testergebnisse als Kommentar in GitIssue]
 |===
 
+== Testfälle
+ 
+Testbasis: Akzeptanzkriterien der User Stories #15 (Aufgabe anlegen) und #18 (Aufgabe zuweisen).
+ 
+=== Frontend (manuell)
+ 
+Die Frontend-Tests wurden manuell im Browser im Mock-Modus (`VITE_USE_MOCKS=true`) durchgeführt, also ohne echtes Backend.
+ 
+[cols="1,3,3,3,3",options="header"]
+|===
+|Nr. |Testbedingung |Testdaten |erwartetes Ergebnis |Ergebnis
+ 
+|FE1 (#15)
+|Die Eingabemaske prüft beim Anlegen einer neuen Aufgabe, ob Titel und Fälligkeitsdatum als Pflichtfelder ausgefüllt sind.
+a|
+. Neue Aufgabe und Fälligkeitsdatum: Fenster putzen & 2026-12-31
+. Titel und Fälligkeitsdatum sind leer
+. Fenster putzen & Datum leer
+. Kein Titel und 2026-12-31
+a|
+. Aufgabe wird angelegt
+. Aufgabe wird nicht angelegt
+. Aufgabe wird nicht angelegt
+. Aufgabe wird nicht angelegt
+a|
+. Bestanden, Aufgabe wurde angelegt
+. Bestanden: die Aufgabe wurde nicht angelegt. Es kommt eine Fehlermeldung
+. Bestanden
+. Bestanden
+ 
+|FE2 (#15)
+|Wenn ein Pflichtfeld fehlt, zeigt das System eine Fehlermeldung an.
+a|
+. Titel fehlt
+. Titel und Fälligkeitsdatum sind ausgefüllt
+. Datum fehlt
+a|
+. Fehlermeldung wird gezeigt
+. Keine Fehlermeldung
+. Fehlermeldung wird gezeigt
+a|
+. Bestanden, Meldung bei Titel
+. Bestanden, Aufgabe wird angelegt
+. Bestanden, Fehler bei Datum
+ 
+|FE3 (#18)
+|Man kann WG-Mitglieder im Dropdown auswählen.
+a|
+. WG mit Mira Mustermann, Lea Schulz und Jonas Becker öffnen.
+. Max Schmidt gehört nicht zur WG.
+a|
+. Mira Mustermann, Lea Schulz und Jonas Becker werden angezeigt.
+. Er wird im Dropdown nicht angezeigt.
+|Bestanden
+ 
+|FE4 (#18)
+|In der Aufgabenansicht wird der zugewiesene Bewohner angezeigt.
+a|
+. Aufgabe: Küche putzen ist für Jonas Becker
+. Die Aufgabe ist keiner Person zugewiesen.
+a|
+. In der Aufgabenansicht wird Jonas Becker angezeigt
+. Es wird kein Bewohner angezeigt.
+a|
+. Bestanden.
+. Kann man gar nicht durchführen, weil die App das nicht erlaubt: ein Pflichtfeld wird erfordert.
+|===
+ 
+=== Backend
+ 
+[cols="1,2,3,3,3,3",options="header"]
+|===
+|Nr. |Testobjekt |Testbedingung |Testdaten |erwartetes Ergebnis |Ergebnis
+ 
+|BE1 (#18)
+|AufgabeService.createAufgabe
+|Zugewiesene Personen werden zusammen mit der Aufgabe gespeichert.
+|Aufgabe: Küche putzen, Fälligkeitsdatum 2026.12.22, Person Peter Müller wird zugewiesen.
+|Die Aufgabe wird erstellt und mit Peter Müller verknüpft.
+|Nicht bestanden. Die Aufgabe wird gespeichert, aber ohne die Person. In `createAufgabe` wird am Ende eine neue Aufgabe erstellt und gespeichert, in der die Person fehlt.
+ 
+|BE2 (#18)
+|
+|Die Aufgabe ist der Person als verantwortlich zugeordnet.
+|Aufgabe: Küche putzen wird Peter zugewiesen und gespeichert.
+|Die Verknüpfung zwischen der Aufgabe und Peter Müller ist in der Datenbank gespeichert.
+|
+ 
+|BE3 (#18)
+|PersonService.addAufgabeToPerson
+|Eine Person wird einer Aufgabe, die schon existiert, zugewiesen und mit ihr gespeichert.
+|Bestehende Aufgabe ohne Person: Küche putzen soll an Person Jonas Becker zugewiesen werden.
+|Die Zuweisung hat funktioniert, Jonas Becker soll die Küche putzen.
+|Die Zuweisung in der App klappt.
+|===
 == Nicht getestet
 
 Es ist genauso wichtig zu dokumentieren, was bewusst NICHT getestet wird — und warum. Das verhindert Missverständnisse und zeigt, dass die Entscheidung bewusst getroffen wurde.
