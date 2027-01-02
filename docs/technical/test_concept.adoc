@@ -152,7 +152,7 @@ a|
 . Neue Aufgabe und Fälligkeitsdatum: Fenster putzen & 2026-12-31
 . Titel und Fälligkeitsdatum sind leer
 . Fenster putzen & Datum leer
-. Kein Titel und 2026-12-31
+. Kein Titel und 2027-01-15
 a|
 . Aufgabe wird angelegt
 . Aufgabe wird nicht angelegt
@@ -211,23 +211,29 @@ a|
 |BE1 (#18)
 |AufgabeService.createAufgabe
 |Zugewiesene Personen werden zusammen mit der Aufgabe gespeichert.
-|Aufgabe: Küche putzen, Fälligkeitsdatum 2026.12.22, Person Peter Müller wird zugewiesen.
+|Aufgabe: Küche putzen, Fälligkeitsdatum 2027.01.15, Person Peter Müller wird zugewiesen.
 |Die Aufgabe wird erstellt und mit Peter Müller verknüpft.
-|Nicht bestanden. Die Aufgabe wird gespeichert, aber ohne die Person. In `createAufgabe` wird am Ende eine neue Aufgabe erstellt und gespeichert, in der die Person fehlt.
+|Nicht bestanden. Die Aufgabe wird gespeichert, aber ohne die Person. In createAufgabe wird am Ende eine neue Aufgabe erstellt und gespeichert, in der die Person fehlt.
  
 |BE2 (#18)
-|
+|Integrationstest: Service und Datenbank
 |Die Aufgabe ist der Person als verantwortlich zugeordnet.
-|Aufgabe: Küche putzen wird Peter zugewiesen und gespeichert.
-|Die Verknüpfung zwischen der Aufgabe und Peter Müller ist in der Datenbank gespeichert.
-|
+a|
+. Aufgabe: Küche putzen, Person Peter Müller. Erst createAufgabe, dann addAufgabeToPerson
+. Aufgabe: Küche putzen, Person Peter Müller. Nur createAufgabe
+a|
+. Die Verknüpfung zwischen der Aufgabe und Peter Müller ist in der Datenbank gespeichert.
+. Die Verknüpfung zwischen der Aufgabe und Peter Müller ist in der Datenbank gespeichert.
+a|
+. Bestanden. Die Verknüpfung steht in der Datenbank.
+. Nicht bestanden. Es wird keine Verknüpfung in der Datenbank gespeichert (erwartet 1, war 0). 
  
 |BE3 (#18)
 |PersonService.addAufgabeToPerson
 |Eine Person wird einer Aufgabe, die schon existiert, zugewiesen und mit ihr gespeichert.
 |Bestehende Aufgabe ohne Person: Küche putzen soll an Person Jonas Becker zugewiesen werden.
 |Die Zuweisung hat funktioniert, Jonas Becker soll die Küche putzen.
-|Die Zuweisung in der App klappt.
+|Bestanden. Die Zuweisung in der App klappt.
 |===
 == Nicht getestet
 
